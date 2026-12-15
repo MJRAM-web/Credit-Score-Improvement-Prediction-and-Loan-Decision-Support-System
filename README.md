@@ -1,4 +1,33 @@
 # Credit Score Improvement Prediction and Loan Decision Support System
+## Model studio and Python research pipeline
+
+This branch adds a local React and TypeScript research interface backed by FastAPI. The original Node and Firebase application below remains available. The studio consumes the same exported trees. Use fictional examples only. It operates separately from user accounts and does not access Firestore.
+
+### Run the studio
+
+From the repository root with Python 3.12 and Node 24, in a fresh virtual environment, run
+
+    python -m pip install -r studio/requirements.txt
+    (cd studio/web && npm ci --ignore-scripts && npm run build)
+    python -m uvicorn studio.api:app --host 127.0.0.1 --port 8000
+
+Open [Model studio](http://127.0.0.1:8000/) or [API documentation](http://127.0.0.1:8000/docs). Select a model and version, edit the engineered inputs if needed and run a prediction. The reference is fixed. For credit movement, the output is the estimated chance of category improvement. The other outputs estimate repayment difficulty or card default. These are educational estimates.
+
+For a container build, run these commands from the repository root.
+
+    docker build -f studio/Dockerfile -t credit-studio .
+    docker run --rm -p 127.0.0.1:8000:8000 credit-studio
+
+Keep this unauthenticated research service on loopback. It accepts engineered numerical vectors, with checks for feature names, missing flags and invalid numbers. It does not enforce the full application form rules. Use the account application for the original authenticated workflows.
+
+### Evidence and limits
+
+- [Reproduction guide](research/README.md) covers dataset provenance, cleaning, feature construction, training, cross-validation and export.
+- [Holdout results](research/holdout.json) include confusion matrices, paired intervals and before/after scores. The studio shows the separate validation comparison.
+- The API calculates exact grouped Shapley values by enumerating all feature-group coalitions against one fictional reference. It uses the definition directly without the shap package. Results depend on the reference and cannot establish causation.
+- The monitor records request count, mean latency, mean estimated probability and maximum absolute explanation residual per model version. It stores no feature vectors. Counters reset on process restart. This cannot measure accuracy drift without subsequent outcome labels.
+- To test, stop the service, install httpx==0.28.1 and playwright in the virtual environment, run python -m playwright install chromium, then sh studio/verify.sh. It checks example parity against Node, API schema rejection, all model pairs and both viewport widths.
+
 A classroom application for comparing repayment plans, exploring credit category changes and reviewing loan risk estimates. Use fictional profiles only. The models do not issue official credit scores or lending decisions.
 
 ## Quick start

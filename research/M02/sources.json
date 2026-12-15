@@ -1,0 +1,27 @@
+{
+  "Score train": {
+    "file": "train.csv",
+    "bytes": 31136044,
+    "sha256": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0"
+  },
+  "Score test": {
+    "file": "test.csv",
+    "bytes": 15366486,
+    "sha256": "5c606cd0118d49b70d6e934811a0ad806482c2e7f2514fd263315e6be9dacd9b"
+  },
+  "Card": {
+    "file": "default of credit card clients.xls",
+    "bytes": 5539328,
+    "sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+  },
+  "Home train": {
+    "file": "application_train.csv",
+    "bytes": 166133370,
+    "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+  },
+  "Home test": {
+    "file": "application_test.csv",
+    "bytes": 26567651,
+    "sha256": "a36161331d839150a67b6216d4de066f543a3b01a34061507d40e76612e0dec8"
+  }
+}

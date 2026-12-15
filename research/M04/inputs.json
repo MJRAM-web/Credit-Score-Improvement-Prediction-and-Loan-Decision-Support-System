@@ -1,0 +1,27 @@
+{
+  "score_labelled.csv": {
+    "rows": 100000,
+    "columns": 43,
+    "sha256": "63c51a1bb1c5c336bdabf681828e7c23860f83a85fc37ed3cdccf068ec9cafc8"
+  },
+  "score_unlabelled.csv": {
+    "rows": 50000,
+    "columns": 42,
+    "sha256": "94020f64619e9f9471a3822c3be26faaca360412e1d8b2f99097f096f3fefe24"
+  },
+  "card_labelled.csv": {
+    "rows": 30000,
+    "columns": 48,
+    "sha256": "ac2d7a06d1c5b4fdc48e2afed04e0f0214da0fefeb1e99ccc3716d9823b8a205"
+  },
+  "home_labelled.csv": {
+    "rows": 307511,
+    "columns": 226,
+    "sha256": "a61b548704666458955b4bf55a3c02bd6f988504f6681a00ea8544a12f0cf325"
+  },
+  "home_unlabelled.csv": {
+    "rows": 48744,
+    "columns": 225,
+    "sha256": "e6725ccf75def3371de73739f925d9f6c635820217e8b200406d5431a169e84d"
+  }
+}

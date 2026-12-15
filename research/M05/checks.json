@@ -1,0 +1,42 @@
+{
+  "score_training_counts": {
+    "0": 36755,
+    "1": 3625,
+    "-1": 3370
+  },
+  "score_fit_rows": 43750,
+  "score_validation_rows": 1875,
+  "score_holdout_rows": 1875,
+  "card_training_counts": {
+    "0": 16685,
+    "1": 4735
+  },
+  "card_fit_rows": 21420,
+  "card_validation_rows": 4297,
+  "card_holdout_rows": 4283,
+  "home_training_counts": {
+    "0": 197880,
+    "1": 17377
+  },
+  "home_fit_rows": 215257,
+  "home_validation_rows": 46127,
+  "home_holdout_rows": 46127,
+  "home_unlabelled_rows": 48744,
+  "past_only_tests": 7,
+  "labels_verified": 385011,
+  "sha256": {
+    "card_fit.csv": "a427da358a5f580cb08249ebd0862400d90258716383206c5c41da02ae83a562",
+    "card_holdout.csv": "7eace5a12d13e24c2f04fb5104ec6cac7293c7a5bbaed29676cd4eb739f55026",
+    "card_validation.csv": "c497d11b769a72f7fc0eef12734dc2bff168c530ab4beb9c31c983f2739825e1",
+    "home_fit.csv": "f14bdbdfc60c99ca2321da592f5c72b6bfc8c0c5fa41d1e45666f7a8a3b7c86e",
+    "home_holdout.csv": "72eba406657ef98a718e183a3729c80cbdc952b7b14b04ec4fb3800c27335a2e",
+    "home_unlabelled.csv": "74d04daddf7f3b4ef5e5408edc0b1a8d4ae90ee82587d9d3275f7ee0290787a5",
+    "home_validation.csv": "f9c509bd4c40e188c8baa32dd14a3f524d0737db4115ba0e482613d02cc55c18",
+    "score_fit.csv": "097dd41d5c1353455a097e186bf8adbad462a8c1adc51eba08f6ea20bc741727",
+    "score_fit_groups.csv": "e8072b6f483561a0b78bfa0504f5edf2c61f43d604b337af82418935c0610c7b",
+    "score_holdout.csv": "855f5677fe5a7c5997e9206456246c644702f3450973f4ab93997c66ec815205",
+    "score_holdout_groups.csv": "b674dcf8d0542caec6d127ef7f3081779f079fd9a46ab53511d60ed58d7bcb4d",
+    "score_validation.csv": "44f9cce67c47da5467c0c493dc5a5ab6452743311c600c7f7869c6f044444cd9",
+    "score_validation_groups.csv": "1c5fb2220289ebec838aef4a4e085a1b4da7be9aa00732bf901e18f8a8069f38"
+  }
+}

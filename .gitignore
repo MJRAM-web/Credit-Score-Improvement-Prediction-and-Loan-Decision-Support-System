@@ -17,3 +17,20 @@ __pycache__/
 client.js
 index.html
 Module_18.html
+
+# Rebuilds stay local
+*.joblib
+studio/web/dist/
+research/M02/data/
+research/M02/schema.json
+research/M04/outputs/
+research/M04/tables/
+research/M05/results/*
+!research/M05/results/validation_best.csv
+research/M06/results/*
+!research/M06/results/validation.csv
+research/M07/baseline/
+research/M07/results/
+research/M08/results/
+research/M12/lib/
+!studio/web/index.html

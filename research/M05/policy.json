@@ -1,0 +1,565 @@
+{
+  "score": {
+    "medians": {
+      "band": 1.0,
+      "delay": 18.0,
+      "util_pct": 32.31848103258184,
+      "history_months": 218.0,
+      "debt_income": 0.02781502366042334,
+      "emi_salary": 0.024057896345011258,
+      "loans": 3.0,
+      "enquiries": 5.0,
+      "late_count": 14.0,
+      "standard_delay": 5.0,
+      "poor_delay": 0.0,
+      "min_yes": 1.0,
+      "min_other": 0.0,
+      "mix_bad": 0.0,
+      "mix_good": 0.0,
+      "mix_unknown": 0.0,
+      "util_change": -0.0008480081526052174,
+      "delay_change": 0.0,
+      "debt_change": 0.0,
+      "band_change": 0.0,
+      "observed_periods": 3.0,
+      "ontime_share": 0.0,
+      "delay_sd": 0.5,
+      "util_2m_pp": -0.005805039095340803
+    },
+    "kept": [
+      "band",
+      "delay",
+      "util_pct",
+      "history_months",
+      "debt_income",
+      "emi_salary",
+      "loans",
+      "enquiries",
+      "late_count",
+      "standard_delay",
+      "poor_delay",
+      "min_yes",
+      "min_other",
+      "mix_bad",
+      "mix_good",
+      "mix_unknown",
+      "util_change",
+      "delay_change",
+      "band_change",
+      "observed_periods",
+      "ontime_share",
+      "delay_sd",
+      "util_2m_pp",
+      "history_months_na",
+      "debt_income_na",
+      "emi_salary_na",
+      "loans_na",
+      "enquiries_na",
+      "late_count_na",
+      "util_change_na",
+      "util_2m_pp_na"
+    ],
+    "removed": {
+      "debt_change": "Constant",
+      "delay_change_na": "Overlaps util_change_na (rho 1.0000)",
+      "debt_change_na": "Overlaps util_change_na (rho 1.0000)",
+      "band_change_na": "Overlaps util_change_na (rho 1.0000)",
+      "delay_sd_na": "Overlaps util_change_na (rho 1.0000)"
+    },
+    "book": {
+      "band": [
+        "baseline",
+        "Current category. Poor 0, Standard 1, Good 2"
+      ],
+      "delay": [
+        "core",
+        "Signed days from due date. Early payments remain negative"
+      ],
+      "util_pct": [
+        "core",
+        "Current utilisation in percentage points"
+      ],
+      "history_months": [
+        "core",
+        "Credit history in months"
+      ],
+      "debt_income": [
+        "core",
+        "Outstanding balance / annual income. A stock to flow ratio"
+      ],
+      "emi_salary": [
+        "core",
+        "Monthly EMI / take-home salary"
+      ],
+      "loans": [
+        "core",
+        "Number of loans"
+      ],
+      "enquiries": [
+        "core",
+        "Reported count of credit enquiries"
+      ],
+      "late_count": [
+        "core",
+        "Reported number of delayed payments"
+      ],
+      "standard_delay": [
+        "interaction",
+        "Days late \u00d7 Standard indicator. Tests the Module 03 interaction"
+      ],
+      "poor_delay": [
+        "interaction",
+        "Days late \u00d7 Poor indicator"
+      ],
+      "min_yes": [
+        "source",
+        "Minimum payment field equals Yes. No is the reference"
+      ],
+      "min_other": [
+        "source",
+        "Minimum payment code is NM or unknown"
+      ],
+      "mix_bad": [
+        "source",
+        "Credit mix coded Bad. Standard is reference"
+      ],
+      "mix_good": [
+        "source",
+        "Credit mix coded Good"
+      ],
+      "mix_unknown": [
+        "source",
+        "Credit mix missing or unrecognised"
+      ],
+      "util_change": [
+        "history",
+        "Utilisation change in percentage points from previous month to current"
+      ],
+      "delay_change": [
+        "history",
+        "Change in signed payment delay in days from previous month to current"
+      ],
+      "debt_change": [
+        "history",
+        "Outstanding debt change in source units from previous month to current"
+      ],
+      "band_change": [
+        "history",
+        "Most recent observed movement in ordered band from previous month to current"
+      ],
+      "observed_periods": [
+        "history",
+        "Observed delays in current and two prior months"
+      ],
+      "ontime_share": [
+        "history",
+        "Share of observed delays \u2264 0 within the three-period window"
+      ],
+      "delay_sd": [
+        "history",
+        "Population SD of observed delays, at least two observations"
+      ],
+      "util_2m_pp": [
+        "history",
+        "Utilisation change over two months, percentage points"
+      ],
+      "history_months_na": [
+        "core",
+        "Missing or undefined before replacement for history_months"
+      ],
+      "debt_income_na": [
+        "core",
+        "Missing or undefined before replacement for debt_income"
+      ],
+      "emi_salary_na": [
+        "core",
+        "Missing or undefined before replacement for emi_salary"
+      ],
+      "loans_na": [
+        "core",
+        "Missing or undefined before replacement for loans"
+      ],
+      "enquiries_na": [
+        "core",
+        "Missing or undefined before replacement for enquiries"
+      ],
+      "late_count_na": [
+        "core",
+        "Missing or undefined before replacement for late_count"
+      ],
+      "util_change_na": [
+        "history",
+        "Missing or undefined before replacement for util_change"
+      ],
+      "delay_change_na": [
+        "history",
+        "Missing or undefined before replacement for delay_change"
+      ],
+      "debt_change_na": [
+        "history",
+        "Missing or undefined before replacement for debt_change"
+      ],
+      "band_change_na": [
+        "history",
+        "Missing or undefined before replacement for band_change"
+      ],
+      "delay_sd_na": [
+        "history",
+        "Missing or undefined before replacement for delay_sd"
+      ],
+      "util_2m_pp_na": [
+        "history",
+        "Missing or undefined before replacement for util_2m_pp"
+      ]
+    },
+    "sets": {
+      "baseline": [
+        "band"
+      ],
+      "single_record": [
+        "band",
+        "delay",
+        "util_pct",
+        "history_months",
+        "debt_income",
+        "emi_salary",
+        "loans",
+        "enquiries",
+        "late_count",
+        "standard_delay",
+        "poor_delay",
+        "history_months_na",
+        "debt_income_na",
+        "emi_salary_na",
+        "loans_na",
+        "enquiries_na",
+        "late_count_na"
+      ],
+      "with_history": [
+        "band",
+        "delay",
+        "util_pct",
+        "history_months",
+        "debt_income",
+        "emi_salary",
+        "loans",
+        "enquiries",
+        "late_count",
+        "standard_delay",
+        "poor_delay",
+        "util_change",
+        "delay_change",
+        "band_change",
+        "observed_periods",
+        "ontime_share",
+        "delay_sd",
+        "util_2m_pp",
+        "history_months_na",
+        "debt_income_na",
+        "emi_salary_na",
+        "loans_na",
+        "enquiries_na",
+        "late_count_na",
+        "util_change_na",
+        "util_2m_pp_na"
+      ],
+      "without_external": [
+        "band",
+        "delay",
+        "util_pct",
+        "history_months",
+        "debt_income",
+        "emi_salary",
+        "loans",
+        "enquiries",
+        "late_count",
+        "standard_delay",
+        "poor_delay",
+        "min_yes",
+        "min_other",
+        "mix_bad",
+        "mix_good",
+        "mix_unknown",
+        "util_change",
+        "delay_change",
+        "band_change",
+        "observed_periods",
+        "ontime_share",
+        "delay_sd",
+        "util_2m_pp",
+        "history_months_na",
+        "debt_income_na",
+        "emi_salary_na",
+        "loans_na",
+        "enquiries_na",
+        "late_count_na",
+        "util_change_na",
+        "util_2m_pp_na"
+      ]
+    }
+  },
+  "card": {
+    "medians": {
+      "recent_status": 0.0,
+      "high_status_3": 0.0,
+      "high_status_6": 0.0,
+      "worst_status": 0.0,
+      "recent_shift": 0.0,
+      "bill_limit": 0.31162,
+      "bill_change": 0.0,
+      "bill_spread": 0.03812622293555962,
+      "paid_limit": 0.025,
+      "mean_paid_limit": 0.026111111111111113,
+      "zero_payment_share": 0.0,
+      "limit_log": 11.849404844423074
+    },
+    "kept": [
+      "recent_status",
+      "high_status_3",
+      "high_status_6",
+      "worst_status",
+      "recent_shift",
+      "bill_limit",
+      "bill_change",
+      "bill_spread",
+      "paid_limit",
+      "mean_paid_limit",
+      "zero_payment_share",
+      "limit_log"
+    ],
+    "removed": {},
+    "book": {
+      "recent_status": [
+        "core",
+        "Latest reported payment status code"
+      ],
+      "high_status_3": [
+        "core",
+        "Number of recent three status codes \u2265 2"
+      ],
+      "high_status_6": [
+        "core",
+        "Number of six status codes \u2265 2"
+      ],
+      "worst_status": [
+        "core",
+        "Maximum status code across six periods"
+      ],
+      "recent_shift": [
+        "core",
+        "Recent minus previous three-period share of codes \u2265 2"
+      ],
+      "bill_limit": [
+        "core",
+        "Latest bill / credit limit. Credits can be negative"
+      ],
+      "bill_change": [
+        "core",
+        "Most recent bill change / limit"
+      ],
+      "bill_spread": [
+        "core",
+        "Six-period bill population SD / limit"
+      ],
+      "paid_limit": [
+        "core",
+        "Latest payment / limit"
+      ],
+      "mean_paid_limit": [
+        "core",
+        "Mean payment over six periods / limit"
+      ],
+      "zero_payment_share": [
+        "core",
+        "Fraction of six periods with zero recorded payment"
+      ],
+      "limit_log": [
+        "source",
+        "Natural log of 1 + limit in source units"
+      ]
+    },
+    "sets": {
+      "single_record": [
+        "recent_status",
+        "high_status_3",
+        "high_status_6",
+        "worst_status",
+        "recent_shift",
+        "bill_limit",
+        "bill_change",
+        "bill_spread",
+        "paid_limit",
+        "mean_paid_limit",
+        "zero_payment_share"
+      ],
+      "without_external": [
+        "recent_status",
+        "high_status_3",
+        "high_status_6",
+        "worst_status",
+        "recent_shift",
+        "bill_limit",
+        "bill_change",
+        "bill_spread",
+        "paid_limit",
+        "mean_paid_limit",
+        "zero_payment_share",
+        "limit_log"
+      ]
+    }
+  },
+  "home": {
+    "medians": {
+      "credit_income": 3.2666666666666666,
+      "annuity_income": 0.16260416666666666,
+      "credit_annuity": 20.0,
+      "employment_years": 4.506502395619439,
+      "revolving": 0.0,
+      "income_log": 11.908346971208951,
+      "credit_log": 13.149067623838505,
+      "price_log": 13.017005083966255,
+      "bureau_year": 1.0,
+      "external_2": 0.5659882846257052,
+      "external_3": 0.5352762504724826
+    },
+    "kept": [
+      "credit_income",
+      "annuity_income",
+      "credit_annuity",
+      "employment_years",
+      "revolving",
+      "income_log",
+      "credit_log",
+      "bureau_year",
+      "external_2",
+      "external_3",
+      "annuity_income_na",
+      "employment_years_na",
+      "price_log_na",
+      "bureau_year_na",
+      "external_2_na",
+      "external_3_na"
+    ],
+    "removed": {
+      "price_log": "Overlaps credit_log (rho 0.9843)",
+      "credit_annuity_na": "Overlaps annuity_income_na (rho 1.0000)"
+    },
+    "book": {
+      "credit_income": [
+        "core",
+        "Credit amount / total reported income, same currency"
+      ],
+      "annuity_income": [
+        "core",
+        "Annuity / reported income, original dataset periods, no annualisation"
+      ],
+      "credit_annuity": [
+        "core",
+        "Credit / annuity, a payment multiple, not contractual tenure"
+      ],
+      "employment_years": [
+        "core",
+        "Recorded employment duration in years"
+      ],
+      "revolving": [
+        "core",
+        "Revolving contract indicator. Cash loans are reference"
+      ],
+      "income_log": [
+        "source",
+        "Natural log of 1 + income in source units"
+      ],
+      "credit_log": [
+        "source",
+        "Natural log of 1 + requested credit in source units"
+      ],
+      "price_log": [
+        "source",
+        "Natural log of 1 + goods price. Screen after credit"
+      ],
+      "bureau_year": [
+        "source",
+        "Annual bureau enquiry field as supplied"
+      ],
+      "external_2": [
+        "external",
+        "External source 2 in original units, benchmark only"
+      ],
+      "external_3": [
+        "external",
+        "External source 3 in original units, benchmark only"
+      ],
+      "annuity_income_na": [
+        "core",
+        "Missing or undefined before replacement for annuity_income"
+      ],
+      "credit_annuity_na": [
+        "core",
+        "Missing or undefined before replacement for credit_annuity"
+      ],
+      "employment_years_na": [
+        "core",
+        "Missing or undefined before replacement for employment_years"
+      ],
+      "price_log_na": [
+        "source",
+        "Missing or undefined before replacement for price_log"
+      ],
+      "bureau_year_na": [
+        "source",
+        "Missing or undefined before replacement for bureau_year"
+      ],
+      "external_2_na": [
+        "external",
+        "Missing or undefined before replacement for external_2"
+      ],
+      "external_3_na": [
+        "external",
+        "Missing or undefined before replacement for external_3"
+      ]
+    },
+    "sets": {
+      "single_record": [
+        "credit_income",
+        "annuity_income",
+        "credit_annuity",
+        "employment_years",
+        "revolving",
+        "annuity_income_na",
+        "employment_years_na"
+      ],
+      "without_external": [
+        "credit_income",
+        "annuity_income",
+        "credit_annuity",
+        "employment_years",
+        "revolving",
+        "income_log",
+        "credit_log",
+        "bureau_year",
+        "annuity_income_na",
+        "employment_years_na",
+        "price_log_na",
+        "bureau_year_na"
+      ],
+      "full": [
+        "credit_income",
+        "annuity_income",
+        "credit_annuity",
+        "employment_years",
+        "revolving",
+        "income_log",
+        "credit_log",
+        "bureau_year",
+        "external_2",
+        "external_3",
+        "annuity_income_na",
+        "employment_years_na",
+        "price_log_na",
+        "bureau_year_na",
+        "external_2_na",
+        "external_3_na"
+      ]
+    }
+  }
+}
