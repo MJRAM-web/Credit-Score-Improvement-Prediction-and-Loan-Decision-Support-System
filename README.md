@@ -1,4 +1,10 @@
 # Credit Score Improvement Prediction and Loan Decision Support System
+## Integrated AI/ML application
+
+The root Dockerfile builds the signed-in React workspace, Node authentication gateway and Python FastAPI inference service. See [RELEASE.md](RELEASE.md) for the build, architecture and verification steps. The six prediction routes use the Python service in the integrated Docker image. Firebase handles authentication and private record storage.
+
+Run `npm ci`, `npm run typecheck` and `npm run build` to build the web assets. Generated bundles and standalone HTML are created locally. Research reports are retained as documentation used by the app.
+
 ## Model studio and Python research pipeline
 
 This branch adds a local React and TypeScript research interface backed by FastAPI. The original Node and Firebase application below remains available. The studio consumes the same exported trees. Use fictional examples only. It operates separately from user accounts and does not access Firestore.

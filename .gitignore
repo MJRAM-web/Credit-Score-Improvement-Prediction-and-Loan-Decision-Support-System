@@ -34,3 +34,9 @@ research/M07/results/
 research/M08/results/
 research/M12/lib/
 !studio/web/index.html
+
+# Build outputs and local test artifacts
+client.js
+index.html
+Module_18.html
+*.log
