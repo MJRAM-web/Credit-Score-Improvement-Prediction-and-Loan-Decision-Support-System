@@ -11,7 +11,8 @@
     "cloud": "node --env-file=cloud.env server.js",
     "build": "node build.js",
     "emulators": "npx --yes firebase-tools@15.40.0 emulators:start --project demo-credit-lab --only auth,firestore",
-    "test": "node tests/access.js"
+    "test": "node tests/access.js",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -26,5 +27,10 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
 }

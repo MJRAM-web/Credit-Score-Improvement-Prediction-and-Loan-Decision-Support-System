@@ -158,7 +158,7 @@ async function navigate(initial=false){
  paint($('canvas'),'Preparing the example…');
  try{
   const d=await adapter.call('finance',{...op('finance').example,schedule:1});if(epoch===id)paint($('canvas'),home(d))
- }catch(e){if(epoch===id){$('canvas').textContent=e.message;const btn=document.createElement('button');btn.textContent='Retry';btn.onclick=navigate;$('canvas').append(btn)}}
+ }catch(e){if(epoch===id)require('./views').failure($('canvas'),e.message,()=>navigate())}
 }
 function drawSaved(){
  $('hello').textContent='Session summaries';document.querySelector('#profile article').hidden=true;document.querySelector('#profile .cols').style.gridTemplateColumns='1fr';
@@ -175,7 +175,7 @@ function start(service){
   service.record=async r=>{log=[r,...log.filter(x=>x.month!==r.month)].sort((a,b)=>b.month.localeCompare(a.month)).slice(0,36)};
   service.remove=async(kind,id)=>{if(kind==='months')log=log.filter(x=>x.month!==id);else session=session.filter(x=>x.id!==id)}
  }
- paint($('nav'),Object.keys(pages).map(k=>(k==='score'?'<small>ANALYSIS</small>':k==='research'?'<small>WORKSPACE</small>':'')+'<a href="#'+k+'">'+icon(k)+(service.demo&&k==='account'?'Session saves':pages[k][0])+'</a>').join(''));
+ require('./views').navigation(pages,paths,service.demo);
  $('nav').onclick=e=>{if(e.target.closest('a'))menu(false)};
  $('menu').onclick=()=>menu(!$('side').classList.contains('open'));
  wire();$('skip').onclick=e=>{e.preventDefault();$('main').focus()};

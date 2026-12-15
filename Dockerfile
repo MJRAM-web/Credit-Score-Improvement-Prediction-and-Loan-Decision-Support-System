@@ -1,13 +1,13 @@
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --ignore-scripts --no-audit
-COPY *.js *.tsx *.html *.css openapi.json ./
+RUN npm ci --include=dev --ignore-scripts --no-audit
+COPY tsconfig.json styles.d.ts *.js *.tsx *.html *.css openapi.json ./
 COPY lib lib
 COPY reports reports
 COPY studio/web/main.tsx studio/web/style.css studio/web/
 COPY tests/calculations.js tests/pdf.js tests/
-RUN node build.js && node tests/calculations.js && node tests/pdf.js
+RUN npm run typecheck && node build.js && node tests/calculations.js && node tests/pdf.js
 
 FROM python:3.12-slim-bookworm
 WORKDIR /app

@@ -5,10 +5,8 @@ import {initializeAuth,browserSessionPersistence,connectAuthEmulator,createUserW
 import {getFirestore,connectFirestoreEmulator,collection,doc,getDoc,setDoc,runTransaction,deleteDoc,getDocs,orderBy,query,limit,serverTimestamp} from 'firebase/firestore/lite';
 const $=id=>document.getElementById(id);
 const {start,stop,tell}=require('./app');
-const feedback=document.createElement('p');
-feedback.setAttribute('role','status');
-feedback.style.cssText='overflow-wrap:anywhere;font-weight:600';
-$('signin').querySelector('.login').append(feedback);
+import {historyView} from './views'
+const feedback=$('loginStatus')
 function explain(code){
  const reason=code.slice(5);
  if(['invalid-credential','invalid-login-credentials','wrong-password','user-not-found'].includes(reason))return 'Email or password did not match. First visit? Choose Create account. Otherwise try Reset password.';
@@ -93,32 +91,32 @@ async function main(){
  const pct=p=>(p*100).toFixed(2)+'%';
  async function history(u){
   const ticket=++requestID;
-  $('history').textContent='Loading saved predictions…';
+  historyView(null,'Loading saved predictions…');
   let snapshot;
   try{snapshot=await getDocs(query(results(u),orderBy('created','desc'),limit(50)))}
   catch{
    if(ticket!==requestID||auth.currentUser!==u)return;
-   $('history').textContent='Could not load predictions. ';
-   const retry=document.createElement('button');retry.textContent='Retry';retry.id='retryHistory';
-   retry.onclick=()=>history(u);$('history').append(retry);return
+   historyView(null,'Could not load predictions. ',()=>history(u));return
   }
   if(ticket!==requestID||auth.currentUser!==u)return;
-  $('history').replaceChildren();
-  if(snapshot.empty)$('history').textContent='No saved predictions yet.';
-  snapshot.forEach(record=>{
-   const r=record.data(),box=document.createElement('div'),headline=document.createElement('strong'),summary=document.createElement('p'),del=document.createElement('button');
+  historyView(snapshot.docs.map(record=>{
+   const r=record.data();
    const target=r.model==='score'?'Improvement':r.model.startsWith('card')?'Default':'Difficulty';
-   headline.textContent=target+' · '+r.model;
-   summary.textContent=pct(r.original)+' / '+pct(r.candidate)+' · '+r.created.toDate().toLocaleString();
-   del.textContent='Delete';
-   del.onclick=action(async()=>{if(confirm('Delete this saved summary?')){await deleteDoc(record.ref);await history(u)}});
-   box.append(headline,summary,del);$('history').append(box)
-  })
+   return {id:record.id,model:target+' · '+r.model,
+    summary:pct(r.original)+' / '+pct(r.candidate)+' · '+r.created.toDate().toLocaleString(),
+    remove:action(async()=>{
+     if(!confirm('Delete this saved summary?'))return;
+     guard(u);await deleteDoc(record.ref);guard(u);
+     if(sessionStorage.getItem('credit:last:'+u.uid)===record.id){
+      sessionStorage.removeItem('credit:last:'+u.uid);$('sync').textContent=''
+     }
+     await history(u)
+    })}
+  }),'No saved predictions yet.')
  }
-
  $('back').onclick=action(()=>signOut(auth));
  async function display(u){
-  requestID++;feedback.textContent='';stop();tell('');if(!u)$('email').value='';$('password').value='';$('name').value='';$('hello').textContent='My account';$('history').replaceChildren();
+  requestID++;feedback.textContent='';stop();tell('');if(!u)$('email').value='';$('password').value='';$('name').value='';$('hello').textContent='My account';historyView(null);
   $('account').textContent=u?.email||'';$('logout').hidden=!u;$('guest').hidden=!!u;$('pending').hidden=!u||u.emailVerified;
   bindStudio(integrated&&u?.emailVerified?async()=>{guard(u);return u.getIdToken()}:null)
   $('sync').textContent='';
