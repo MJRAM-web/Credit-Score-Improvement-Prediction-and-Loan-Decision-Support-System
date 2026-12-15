@@ -3,14 +3,37 @@ import {initializeAuth,browserSessionPersistence,connectAuthEmulator,createUserW
 import {getFirestore,connectFirestoreEmulator,collection,doc,getDoc,setDoc,runTransaction,deleteDoc,getDocs,orderBy,query,limit,serverTimestamp} from 'firebase/firestore/lite';
 const $=id=>document.getElementById(id);
 const {start,stop,tell}=require('./app');
+const feedback=document.createElement('p');
+feedback.setAttribute('role','status');
+feedback.style.cssText='overflow-wrap:anywhere;font-weight:600';
+$('signin').querySelector('.login').append(feedback);
+function explain(code){
+ const reason=code.slice(5);
+ if(['invalid-credential','invalid-login-credentials','wrong-password','user-not-found'].includes(reason))return 'Email or password did not match. First visit? Choose Create account. Otherwise try Reset password.';
+ return ({
+ 'email-already-in-use':'Try Sign in with your existing password or choose Reset password.',
+ 'too-many-requests':'Firebase temporarily limited requests. Wait before trying again.',
+ 'network-request-failed':'Cannot reach Firebase. Check your connection and browser filters, then retry.',
+ 'invalid-email':'Enter a valid email address.',
+ 'weak-password':'Choose a stronger password with at least eight characters.',
+ 'user-disabled':'This account is disabled. Contact the project administrator.',
+ 'expired-action-code':'This link expired. Request another email.',
+ 'quota-exceeded':'The email quota has been reached. Try again later.'
+ })[reason]||'Firebase could not complete this request ('+code+'). Share this code with the project administrator.';
+}
+let busy=false;
 const action=fn=>async e=>{
  e?.preventDefault();const button=e?.currentTarget;
- if(button?.disabled)return;
+ const loginFlow=button&&$('signin').contains(button);
+ if(button?.disabled||loginFlow&&busy)return;
+ if(loginFlow){busy=true;feedback.textContent='Please wait…';}
  if(button)button.disabled=true;
- try{tell('');await fn()}catch(err){
+ try{tell('');await fn();if(loginFlow)feedback.textContent=$('message').hidden?'':$('message').textContent}catch(err){
  const code=err.code||'';
- tell(code.startsWith('auth/')?'Account request failed. Check the address and password, or try again later.':code?'Database unavailable or access denied. Verify the rules and connection.':err.message,true)
- }finally{if(button)button.disabled=false}
+ const msg=code.startsWith('auth/')?explain(code):code?'Database unavailable or access denied. Verify the rules and connection.':err.message;
+ if(loginFlow)feedback.textContent=msg;
+ tell(msg,true)
+ }finally{if(loginFlow)busy=false;if(button)button.disabled=false}
 };
 async function main(){
  const {local,config,examples}=await (await fetch('/config')).json();
@@ -20,8 +43,8 @@ async function main(){
   connectFirestoreEmulator(db,'127.0.0.1',8080);
  }
  $('mode').textContent=local?'Local emulators':'Firebase cloud';
- $('help').textContent=local?'Use a fictional address and a unique test password of at least eight characters. The emulator terminal displays verification and recovery links.':'New accounts need at least eight password characters. Check your inbox for verification and recovery links.';
- $('instructions').textContent=local?'Open the verification link printed in the emulator terminal, then return here.':'Open the verification link in your email, then return here.';
+ $('help').textContent=local?'Use a fictional address and a unique test password of at least eight characters. The emulator terminal displays verification and recovery links.':'First visit? Enter your email and a new password of at least eight characters, then select Create account. Returning users can sign in or reset their password.';
+ $('instructions').textContent=local?'Open the verification link printed in the emulator terminal, then return here.':'Check your inbox and spam folder for the verification link. Open it, then return here. If needed, select Resend link.';
  const email=()=>$('email').value.trim(),pwd=()=>$('password').value;
  const ensure=()=>{if(!$('email').reportValidity())throw Error('Enter an email address.')};
  $('credentials').onsubmit=action(async()=>{await signInWithEmailAndPassword(auth,email(),pwd())});
@@ -36,7 +59,19 @@ async function main(){
  });
  $('logout').onclick=action(()=>signOut(auth));
  $('resend').onclick=action(async()=>{await sendEmailVerification(auth.currentUser);tell('Verification link requested.')});
- $('refresh').onclick=action(async()=>{const u=auth.currentUser;await reload(u);await u.getIdToken(true);await display(u);if(!u.emailVerified)tell('Verification is still pending.')});
+ async function verify(){
+  const u=auth.currentUser;
+  if(!u)return;
+  await reload(u);
+  if(auth.currentUser!==u)return;
+  if(!u.emailVerified){tell('Verification is still pending. Check spam or select Resend link.');return}
+  await u.getIdToken(true);
+  if(auth.currentUser===u)await display(u);
+ }
+ $('refresh').onclick=action(verify);
+ window.addEventListener('focus',()=>{
+  if(!busy&&!$('pending').hidden&&!$('signin').hidden&&auth.currentUser&&!auth.currentUser.emailVerified)$('refresh').click();
+ });
  let requestID=0;
  const guard=u=>{if(auth.currentUser!==u||!u.emailVerified)throw Error('Session changed')};
  function changeMonth(u,month,previous,values){
@@ -81,7 +116,7 @@ async function main(){
 
  $('back').onclick=action(()=>signOut(auth));
  async function display(u){
-  requestID++;stop();tell('');if(!u)$('email').value='';$('password').value='';$('name').value='';$('hello').textContent='My account';$('history').replaceChildren();
+  requestID++;feedback.textContent='';stop();tell('');if(!u)$('email').value='';$('password').value='';$('name').value='';$('hello').textContent='My account';$('history').replaceChildren();
   $('account').textContent=u?.email||'';$('logout').hidden=!u;$('guest').hidden=!!u;$('pending').hidden=!u||u.emailVerified;
   if(!u?.emailVerified)return;
   const pending=new WeakMap();
@@ -134,4 +169,4 @@ async function main(){
  });
  onAuthStateChanged(auth,u=>display(u).catch(()=>tell('Unable to read private records. Check Firestore access.',true)))
 }
-main().catch(()=>tell('Unable to initialise Firebase. Check the local server.',true));
+main().catch(()=>{feedback.textContent='Firebase could not start. Reload this page and check your connection.'});
