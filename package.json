@@ -1,0 +1,27 @@
+{
+  "name": "credit-workspace",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "cloud": "node --env-file=cloud.env server.js",
+    "build": "node build.js",
+    "emulators": "npx --yes firebase-tools@15.40.0 emulators:start --project demo-credit-lab --only auth,firestore",
+    "test": "node tests/access.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.6.0",
+    "pdf-lib": "1.17.1"
+  },
+  "private": true
+}

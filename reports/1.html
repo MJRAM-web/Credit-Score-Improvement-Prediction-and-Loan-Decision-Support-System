@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>01 · Credit data audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#142e36;font:16px/1.55 system-ui,sans-serif}header{background:#11353c;color:white;border-top:6px solid #54d7bb}main,header>div,nav>div{max-width:1120px;margin:auto;padding:28px 28px}header>div{padding-block:42px}h1,h2,h3,p{margin:0 0 12px}h1{font:normal clamp(38px,6vw,66px)/1.09 Georgia}h2{font:normal 31px/1.2 Georgia}h3{font-size:16px}small,.cap{font:bold 12px/1.5 system-ui;letter-spacing:1.5px;text-transform:uppercase;color:#097466}header small{color:#7fe4cb}header p{color:#cbe3e2}nav{background:white;border-bottom:1px solid #d6dfdc}nav>div{padding-block:14px;display:flex;gap:23px;flex-wrap:wrap}a{color:#16645c;font-size:14px;font-weight:650;text-decoration:none}section,.panel{border:1px solid #d6dfdc;background:white;padding:25px;border-radius:13px;margin-bottom:20px;min-width:0}.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hero{display:flex;gap:40px;flex-wrap:wrap;margin-top:25px}.hero b{font:32px Georgia;display:block}.hero span{font-size:13px;color:#b9d6d4}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums}td,th{padding:10px 9px;border-bottom:1px solid #e1e8e6;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}th{color:#466268;font-size:12px;background:#eff4f2}td:first-child{font-weight:600}p,li{color:#415b60}p{margin-top:10px}strong{color:#11353c}.note{padding:14px 16px;border-left:4px solid #dd933b;background:#fff6e8;color:#65401a;margin:14px 0 0}.bar{display:flex;background:#edf1f0;border-radius:5px;overflow:hidden;height:14px}.bar i{display:block;background:#168774}.line{display:grid;grid-template-columns:92px 1fr 65px;align-items:center;margin:11px 0;font-size:14px}.line b{text-align:right}.legend{font-size:13px;color:#466268;margin:10px 0}input,select,button{padding:11px;border:1px solid #b4c7c6;background:white;border-radius:7px;font:inherit;color:#193d40;max-width:100%}button{cursor:pointer}details{padding:12px 0;border-bottom:1px solid #e0e9e7}summary{cursor:pointer;font-weight:bold}code{overflow-wrap:anywhere}.compact{max-height:450px}.compact th{position:sticky;top:0}#inventory td:nth-child(2){text-align:left}footer{font-size:13px;color:#496166} @media(max-width:820px){.row{grid-template-columns:1fr;gap:0}main,header>div,nav>div{padding:17px}section,.panel{padding:15px}.hero{gap:18px}nav>div{gap:12px}}@media print{nav,button,#explore{display:none}section,.panel{break-inside:avoid}body{background:white;font-size:12px}*{print-color-adjust:exact}.row{display:block}td,th{padding:5px;font-size:11px}.scroll{overflow:visible}}
+</style>
+<header><div><small>Module 01 &nbsp; / &nbsp; Dataset audit</small><h1>What can we predict?</h1><p>Credit Score Improvement Prediction and Loan Decision Support System</p>
+<div class=hero><div><b>536,255</b><span>Rows across five tables</span></div><div><b>87,500</b><span>Monthly transitions</span></div><div><b>3</b><span>Separate prediction tasks</span></div><div><b>0</b><span>Duplicate primary keys</span></div></div></div></header>
+<nav><div><a href="#scope">Evidence</a><a href="#move">Score changes</a><a href="#risk">Repayment risk</a><a href="#quality">Data quality</a><a href="#explore">Column explorer</a><a href="#viva">Viva</a></div></nav>
+<main><section id=scope><small>01 &nbsp; Findings</small><h2>Three sources, three different outcomes</h2>
+<p>Predict the direction of next month’s credit category from the monthly records. Use Home Credit to estimate repayment difficulty among recorded loans. Treat UCI as an independent next-month card default benchmark. Each source represents a different population. Keep the tables separate.</p>
+<div id=inv class=scroll></div>
+<p>Each row is a customer-month, loan application or card client. The totals count observations, not unique people. The two test files contain 98,744 rows without outcome labels. Neither supports a direct accuracy calculation.</p>
+<div class=note><strong>Study boundary.</strong> The credit labels are Poor, Standard and Good. None of the supplied files supports a verified numerical CIBIL forecast or an actual lending decision. A change in a model estimate does not prove a financial action will cause that change.</div></section>
+<section id=move><small>02 &nbsp; Monthly credit records</small><h2>Most customers stay in the same band</h2>
+<p>Each of 12,500 customers has eight labelled records from January through August. Ordering each history gives seven adjacent comparisons. The same customers reappear in September–December without labels.</p>
+<div class=row><div><h3>Current band → next band</h3><div id=matrix class=scroll></div>
+<p>Of 25,396 observations starting in Poor, 4,569 moved to Standard (17.99%). Of 46,689 starting in Standard, 3,287 moved to Good (7.04%). Good is the highest band, so further improvement is unobservable.</p></div>
+<div><h3>Change by month pair</h3><div id=series></div><div class=legend><b style="color:#b75a19">■ Decline · 7,438</b> &nbsp; ■ Stable · 72,206 &nbsp; <b style="color:#067d68">■ Improve · 7,856</b></div></div></div>
+<p><strong>Why time matters.</strong> Improvement ranges from 6.37% in February–March to 14.29% in June–July. Compare performance across multiple months. A single split could misrepresent future results.</p>
+<div class=note>Always predicting stable gives 82.52% accuracy across the full history and misses every change. Report per-class recall, macro F1 and improvement precision–recall alongside accuracy. This is a descriptive baseline, not a trained result.</div></section>
+<div class=row id=risk><div class=panel><small>03A &nbsp; Home Credit</small><h2>8.07% repayment difficulty</h2><div class=bar><i style="width:8.07%"></i></div><p>24,825 positive labels and 282,686 negatives. A majority-only prediction gets 91.93% accuracy. The train and test application IDs do not overlap.</p><p>Evaluate risk ranking, calibration and recall on held-out labelled records. Historical repayment difficulty cannot establish how declined applicants would have repaid.</p></div>
+<div class=panel><small>03B &nbsp; UCI cards</small><h2>22.12% next-month default</h2><div class=bar><i style="width:22.12%"></i></div><p>6,636 positive labels and 23,364 negatives. Of the 25 columns, 23 are input fields, one is an ID and one is the outcome.</p><p>There are 56 repeated predictor rows beyond the first occurrences. Check whether equivalent profiles cross evaluation splits. Different IDs can legitimately have the same history.</p></div></div>
+<section id=quality><small>04 &nbsp; Missing data & unusual codes</small><h2>Dropping incomplete applications would leave only 8,602</h2>
+<p>298,909 of 307,511 Home Credit training rows have a missing value. Use field-specific handling. The chart shows the share of rows missing at least one value, including fields that may later be excluded.</p>
+<div id=miss></div>
+<p><strong>What the blank counts miss.</strong> 20,195 credit training records use an underscore for credit mix. In Home Credit, 55,374 employment durations equal 365,243 days. Investigate this placeholder before calculating job tenure. Negative card balances may reflect credits. Inspect them before applying any rule.</p>
+<div id=flags></div><p>Counts can overlap. Age thresholds and loan counts are screening checks, not deletion criteria. Multiple reported ages can include ordinary birthdays. Every source value remains unchanged.</p></section>
+<section id=explore><small>05 &nbsp; Search all five tables</small><h2>Column explorer</h2>
+<p>Minima and maxima appear only for numeric fields other than identifiers. “Candidate” means pending review for leakage, availability and relevance.</p>
+<select id=sel aria-label="Data table"><option value="">All tables</option></select> <input id=q placeholder="Find a column" aria-label="Find a column"> <button id=toggle>Missing only</button><p id=count></p><div class="scroll compact" id=inventory></div></section>
+<section><small>06 &nbsp; Proposed testing plan</small><h2>Prevent leakage before cleaning</h2>
+<ol><li>For each month t, pair current features with the direction of the change from t to t+1. Never use the next month’s inputs or fill earlier records from future months.</li><li>Reserve distinct customers for development, validation and final testing. Train on earlier transitions and check later months. Evaluate returning customers separately if that is the intended use.</li><li>For the binary tasks, split labelled rows by outcome proportion and group identical profiles where appropriate. Learn imputation and encoding on training folds alone.</li><li>Keep names, SSNs and record IDs out of predictors. Review demographic variables separately for fairness. Check which external scores can actually be supplied at inference time.</li></ol></section>
+<section id=viva><small>07 &nbsp; Viva preparation</small><h2>Three questions to defend the design</h2>
+<details open><summary>Why are there only 87,500 transitions?</summary><p>Eight observations yield seven consecutive pairs per customer. Multiplying 12,500 by seven gives 87,500. September has no verified label.</p></details>
+<details open><summary>Why keep UCI separate?</summary><p>UCI measures a card payment event over one month. Home Credit measures repayment difficulty on a different population and loan product. Their probabilities have different meanings.</p></details>
+<details open><summary>Why avoid using the supplied test files for accuracy?</summary><p>Both omit ground truth. Measure performance on held-out labelled data. Use unlabelled rows only for checks or subsequent inference.</p></details></section>
+<footer>Source audit · Uploaded Credit Score Classification, Home Credit and UCI files. No applicant records are embedded. See audit.json for exact input checksums and columns.csv for the complete profile. All figures refer to the audited snapshot.</footer></main>
+<script>
+const data={
+  "manifest": {
+    "Score train": {
+      "file": "train.csv",
+      "bytes": 31136044,
+      "sha256": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0"
+    },
+    "Score test": {
+      "file": "test.csv",
+      "bytes": 15366486,
+      "sha256": "5c606cd0118d49b70d6e934811a0ad806482c2e7f2514fd263315e6be9dacd9b"
+    },
+    "Card": {
+      "file": "default of credit card clients.xls",
+      "bytes": 5539328,
+      "sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+    },
+    "Home train": {
+      "file": "application_train.csv",
+      "bytes": 166133370,
+      "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+    },
+    "Home test": {
+      "file": "application_test.csv",
+      "bytes": 26567651,
+      "sha256": "a36161331d839150a67b6216d4de066f543a3b01a34061507d40e76612e0dec8"
+    }
+  },
+  "stats": {
+    "Score train": {
+      "rows": 100000,
+      "cols": 28,
+      "missing_rows": 46951,
+      "null_cells": 60071,
+      "null_fields": 8,
+      "key_dupes": 0,
+      "key_missing": 0,
+      "duplicate_rows": 0,
+      "entities": 12500
+    },
+    "Score test": {
+      "rows": 50000,
+      "cols": 27,
+      "missing_rows": 23541,
+      "null_cells": 30053,
+      "null_fields": 8,
+      "key_dupes": 0,
+      "key_missing": 0,
+      "duplicate_rows": 0,
+      "entities": 12500
+    },
+    "Card": {
+      "rows": 30000,
+      "cols": 25,
+      "missing_rows": 0,
+      "null_cells": 0,
+      "null_fields": 0,
+      "key_dupes": 0,
+      "key_missing": 0,
+      "duplicate_rows": 0,
+      "entities": 30000
+    },
+    "Home train": {
+      "rows": 307511,
+      "cols": 122,
+      "missing_rows": 298909,
+      "null_cells": 9152465,
+      "null_fields": 67,
+      "key_dupes": 0,
+      "key_missing": 0,
+      "duplicate_rows": 0,
+      "entities": 307511
+    },
+    "Home test": {
+      "rows": 48744,
+      "cols": 121,
+      "missing_rows": 47005,
+      "null_cells": 1404419,
+      "null_fields": 64,
+      "key_dupes": 0,
+      "key_missing": 0,
+      "duplicate_rows": 0,
+      "entities": 48744
+    }
+  },
+  "checks": {
+    "score_shared_customers": 12500,
+    "score_shared_row_ids": 0,
+    "home_shared_applications": 0,
+    "score_matrix": [
+      [
+        20827,
+        4569,
+        0
+      ],
+      [
+        4589,
+        38813,
+        3287
+      ],
+      [
+        0,
+        2849,
+        12566
+      ]
+    ],
+    "monthly": [
+      [
+        1,
+        766,
+        10884,
+        850
+      ],
+      [
+        2,
+        840,
+        10864,
+        796
+      ],
+      [
+        3,
+        1473,
+        9300,
+        1727
+      ],
+      [
+        4,
+        959,
+        10671,
+        870
+      ],
+      [
+        5,
+        877,
+        10710,
+        913
+      ],
+      [
+        6,
+        1623,
+        9091,
+        1786
+      ],
+      [
+        7,
+        900,
+        10686,
+        914
+      ]
+    ],
+    "score_counts": {
+      "Standard": 53174,
+      "Poor": 28998,
+      "Good": 17828
+    },
+    "home_counts": {
+      "0": 282686,
+      "1": 24825
+    },
+    "card_counts": {
+      "0": 23364,
+      "1": 6636
+    }
+  },
+  "issues": {
+    "Score train": {
+      "Age outside 18\u2013100 (review)": 8482,
+      "Age with trailing underscore": 4939,
+      "Annual income with trailing underscore": 6980,
+      "Negative count of bank accounts": 21,
+      "More than 100 loans (review)": 437,
+      "Credit mix encoded as _": 20195,
+      "Payment behaviour encoded as !@9#%8": 7600,
+      "Customers with multiple reported ages": 8307
+    },
+    "Score test": {
+      "Age outside 18\u2013100 (review)": 3905,
+      "Age with trailing underscore": 2477,
+      "Annual income with trailing underscore": 3520,
+      "Negative count of bank accounts": 16,
+      "More than 100 loans (review)": 246,
+      "Credit mix encoded as _": 9805,
+      "Payment behaviour encoded as !@9#%8": 3800,
+      "Customers with multiple reported ages": 4166
+    },
+    "Home train": {
+      "DAYS_EMPLOYED equals 365243": 55374,
+      "At least one EXT_SOURCE missing": 197922,
+      "All three EXT_SOURCE fields missing": 172,
+      "CODE_GENDER equals XNA": 4,
+      "Fields over 50% missing": 41,
+      "Nonpositive reported income": 0
+    },
+    "Home test": {
+      "DAYS_EMPLOYED equals 365243": 9274,
+      "At least one EXT_SOURCE missing": 25160,
+      "All three EXT_SOURCE fields missing": 7,
+      "CODE_GENDER equals XNA": 0,
+      "Fields over 50% missing": 29,
+      "Nonpositive reported income": 0
+    },
+    "Card": {
+      "EDUCATION coded 0, 5 or 6": 345,
+      "MARRIAGE coded 0": 54,
+      "Any negative bill balance": 1930,
+      "Identical predictors beyond first occurrence": 56,
+      "Nonpositive credit limit": 0
+    }
+  }
+}, fields=[["Score train", "ID", "object", "Exclude ID", 100000, 0, 0.0, "", ""], ["Score train", "Customer_ID", "object", "Exclude ID", 12500, 0, 0.0, "", ""], ["Score train", "Month", "object", "Time key", 8, 0, 0.0, "", ""], ["Score train", "Name", "object", "Exclude ID", 10139, 9985, 9.985, "", ""], ["Score train", "Age", "object", "Review fairness", 1788, 0, 0.0, "", ""], ["Score train", "SSN", "object", "Exclude ID", 12501, 0, 0.0, "", ""], ["Score train", "Occupation", "object", "Candidate", 16, 0, 0.0, "", ""], ["Score train", "Annual_Income", "object", "Candidate", 18940, 0, 0.0, "", ""], ["Score train", "Monthly_Inhand_Salary", "float64", "Candidate", 13235, 15002, 15.002, 303.6454166666666, 15204.633333333331], ["Score train", "Num_Bank_Accounts", "int64", "Candidate", 943, 0, 0.0, -1, 1798], ["Score train", "Num_Credit_Card", "int64", "Candidate", 1179, 0, 0.0, 0, 1499], ["Score train", "Interest_Rate", "int64", "Candidate", 1750, 0, 0.0, 1, 5797], ["Score train", "Num_of_Loan", "object", "Candidate", 434, 0, 0.0, "", ""], ["Score train", "Type_of_Loan", "object", "Candidate", 6260, 11408, 11.408, "", ""], ["Score train", "Delay_from_due_date", "int64", "Candidate", 73, 0, 0.0, -5, 67], ["Score train", "Num_of_Delayed_Payment", "object", "Candidate", 749, 7002, 7.002, "", ""], ["Score train", "Changed_Credit_Limit", "object", "Candidate", 4384, 0, 0.0, "", ""], ["Score train", "Num_Credit_Inquiries", "float64", "Candidate", 1223, 1965, 1.965, 0.0, 2597.0], ["Score train", "Credit_Mix", "object", "Candidate", 4, 0, 0.0, "", ""], ["Score train", "Outstanding_Debt", "object", "Candidate", 13178, 0, 0.0, "", ""], ["Score train", "Credit_Utilization_Ratio", "float64", "Candidate", 100000, 0, 0.0, 20.0, 50.00000000000001], ["Score train", "Credit_History_Age", "object", "Candidate", 404, 9030, 9.03, "", ""], ["Score train", "Payment_of_Min_Amount", "object", "Candidate", 3, 0, 0.0, "", ""], ["Score train", "Total_EMI_per_month", "float64", "Candidate", 14950, 0, 0.0, 0.0, 82331.0], ["Score train", "Amount_invested_monthly", "object", "Candidate", 91049, 4479, 4.479, "", ""], ["Score train", "Payment_Behaviour", "object", "Candidate", 7, 0, 0.0, "", ""], ["Score train", "Monthly_Balance", "object", "Candidate", 98792, 1200, 1.2, "", ""], ["Score train", "Credit_Score", "object", "Band at t", 3, 0, 0.0, "", ""], ["Score test", "ID", "object", "Exclude ID", 50000, 0, 0.0, "", ""], ["Score test", "Customer_ID", "object", "Exclude ID", 12500, 0, 0.0, "", ""], ["Score test", "Month", "object", "Time key", 4, 0, 0.0, "", ""], ["Score test", "Name", "object", "Exclude ID", 10139, 5015, 10.03, "", ""], ["Score test", "Age", "object", "Review fairness", 976, 0, 0.0, "", ""], ["Score test", "SSN", "object", "Exclude ID", 12501, 0, 0.0, "", ""], ["Score test", "Occupation", "object", "Candidate", 16, 0, 0.0, "", ""], ["Score test", "Annual_Income", "object", "Candidate", 16121, 0, 0.0, "", ""], ["Score test", "Monthly_Inhand_Salary", "float64", "Candidate", 12793, 7498, 14.996, 303.6454166666666, 15204.633333333331], ["Score test", "Num_Bank_Accounts", "int64", "Candidate", 540, 0, 0.0, -1, 1798], ["Score test", "Num_Credit_Card", "int64", "Candidate", 819, 0, 0.0, 0, 1499], ["Score test", "Interest_Rate", "int64", "Candidate", 945, 0, 0.0, 1, 5799], ["Score test", "Num_of_Loan", "object", "Candidate", 263, 0, 0.0, "", ""], ["Score test", "Type_of_Loan", "object", "Candidate", 6260, 5704, 11.408, "", ""], ["Score test", "Delay_from_due_date", "int64", "Candidate", 73, 0, 0.0, -5, 67], ["Score test", "Num_of_Delayed_Payment", "object", "Candidate", 443, 3498, 6.996, "", ""], ["Score test", "Changed_Credit_Limit", "object", "Candidate", 3927, 0, 0.0, "", ""], ["Score test", "Num_Credit_Inquiries", "float64", "Candidate", 750, 1035, 2.07, 0.0, 2593.0], ["Score test", "Credit_Mix", "object", "Candidate", 4, 0, 0.0, "", ""], ["Score test", "Outstanding_Debt", "object", "Candidate", 12685, 0, 0.0, "", ""], ["Score test", "Credit_Utilization_Ratio", "float64", "Candidate", 50000, 0, 0.0, 20.509652063815278, 48.54066309230665], ["Score test", "Credit_History_Age", "object", "Candidate", 399, 4470, 8.94, "", ""], ["Score test", "Payment_of_Min_Amount", "object", "Candidate", 3, 0, 0.0, "", ""], ["Score test", "Total_EMI_per_month", "float64", "Candidate", 13144, 0, 0.0, 0.0, 82398.0], ["Score test", "Amount_invested_monthly", "object", "Candidate", 45450, 2271, 4.542, "", ""], ["Score test", "Payment_Behaviour", "object", "Candidate", 7, 0, 0.0, "", ""], ["Score test", "Monthly_Balance", "object", "Candidate", 49433, 562, 1.124, "", ""], ["Card", "ID", "int64", "Exclude ID", 30000, 0, 0.0, "", ""], ["Card", "LIMIT_BAL", "int64", "Candidate", 81, 0, 0.0, 10000, 1000000], ["Card", "SEX", "int64", "Review fairness", 2, 0, 0.0, 1, 2], ["Card", "EDUCATION", "int64", "Review fairness", 7, 0, 0.0, 0, 6], ["Card", "MARRIAGE", "int64", "Review fairness", 4, 0, 0.0, 0, 3], ["Card", "AGE", "int64", "Review fairness", 56, 0, 0.0, 21, 79], ["Card", "PAY_0", "int64", "Candidate", 11, 0, 0.0, -2, 8], ["Card", "PAY_2", "int64", "Candidate", 11, 0, 0.0, -2, 8], ["Card", "PAY_3", "int64", "Candidate", 11, 0, 0.0, -2, 8], ["Card", "PAY_4", "int64", "Candidate", 11, 0, 0.0, -2, 8], ["Card", "PAY_5", "int64", "Candidate", 10, 0, 0.0, -2, 8], ["Card", "PAY_6", "int64", "Candidate", 10, 0, 0.0, -2, 8], ["Card", "BILL_AMT1", "int64", "Candidate", 22723, 0, 0.0, -165580, 964511], ["Card", "BILL_AMT2", "int64", "Candidate", 22346, 0, 0.0, -69777, 983931], ["Card", "BILL_AMT3", "int64", "Candidate", 22026, 0, 0.0, -157264, 1664089], ["Card", "BILL_AMT4", "int64", "Candidate", 21548, 0, 0.0, -170000, 891586], ["Card", "BILL_AMT5", "int64", "Candidate", 21010, 0, 0.0, -81334, 927171], ["Card", "BILL_AMT6", "int64", "Candidate", 20604, 0, 0.0, -339603, 961664], ["Card", "PAY_AMT1", "int64", "Candidate", 7943, 0, 0.0, 0, 873552], ["Card", "PAY_AMT2", "int64", "Candidate", 7899, 0, 0.0, 0, 1684259], ["Card", "PAY_AMT3", "int64", "Candidate", 7518, 0, 0.0, 0, 896040], ["Card", "PAY_AMT4", "int64", "Candidate", 6937, 0, 0.0, 0, 621000], ["Card", "PAY_AMT5", "int64", "Candidate", 6897, 0, 0.0, 0, 426529], ["Card", "PAY_AMT6", "int64", "Candidate", 6939, 0, 0.0, 0, 528666], ["Card", "default payment next month", "int64", "Target", 2, 0, 0.0, 0, 1], ["Home train", "SK_ID_CURR", "int64", "Exclude ID", 307511, 0, 0.0, "", ""], ["Home train", "TARGET", "int64", "Target", 2, 0, 0.0, 0, 1], ["Home train", "NAME_CONTRACT_TYPE", "object", "Candidate", 2, 0, 0.0, "", ""], ["Home train", "CODE_GENDER", "object", "Review fairness", 3, 0, 0.0, "", ""], ["Home train", "FLAG_OWN_CAR", "object", "Candidate", 2, 0, 0.0, "", ""], ["Home train", "FLAG_OWN_REALTY", "object", "Candidate", 2, 0, 0.0, "", ""], ["Home train", "CNT_CHILDREN", "int64", "Candidate", 15, 0, 0.0, 0, 19], ["Home train", "AMT_INCOME_TOTAL", "float64", "Candidate", 2548, 0, 0.0, 25650.0, 117000000.0], ["Home train", "AMT_CREDIT", "float64", "Candidate", 5603, 0, 0.0, 45000.0, 4050000.0], ["Home train", "AMT_ANNUITY", "float64", "Candidate", 13672, 12, 0.004, 1615.5, 258025.5], ["Home train", "AMT_GOODS_PRICE", "float64", "Candidate", 1002, 278, 0.09, 40500.0, 4050000.0], ["Home train", "NAME_TYPE_SUITE", "object", "Candidate", 7, 1292, 0.42, "", ""], ["Home train", "NAME_INCOME_TYPE", "object", "Candidate", 8, 0, 0.0, "", ""], ["Home train", "NAME_EDUCATION_TYPE", "object", "Candidate", 5, 0, 0.0, "", ""], ["Home train", "NAME_FAMILY_STATUS", "object", "Candidate", 6, 0, 0.0, "", ""], ["Home train", "NAME_HOUSING_TYPE", "object", "Candidate", 6, 0, 0.0, "", ""], ["Home train", "REGION_POPULATION_RELATIVE", "float64", "Candidate", 81, 0, 0.0, 0.00029, 0.072508], ["Home train", "DAYS_BIRTH", "int64", "Review fairness", 17460, 0, 0.0, -25229, -7489], ["Home train", "DAYS_EMPLOYED", "int64", "Candidate", 12574, 0, 0.0, -17912, 365243], ["Home train", "DAYS_REGISTRATION", "float64", "Candidate", 15688, 0, 0.0, -24672.0, 0.0], ["Home train", "DAYS_ID_PUBLISH", "int64", "Candidate", 6168, 0, 0.0, -7197, 0], ["Home train", "OWN_CAR_AGE", "float64", "Candidate", 62, 202929, 65.991, 0.0, 91.0], ["Home train", "FLAG_MOBIL", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_EMP_PHONE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_WORK_PHONE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_CONT_MOBILE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_PHONE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_EMAIL", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "OCCUPATION_TYPE", "object", "Candidate", 18, 96391, 31.346, "", ""], ["Home train", "CNT_FAM_MEMBERS", "float64", "Candidate", 17, 2, 0.001, 1.0, 20.0], ["Home train", "REGION_RATING_CLIENT", "int64", "Candidate", 3, 0, 0.0, 1, 3], ["Home train", "REGION_RATING_CLIENT_W_CITY", "int64", "Candidate", 3, 0, 0.0, 1, 3], ["Home train", "WEEKDAY_APPR_PROCESS_START", "object", "Candidate", 7, 0, 0.0, "", ""], ["Home train", "HOUR_APPR_PROCESS_START", "int64", "Candidate", 24, 0, 0.0, 0, 23], ["Home train", "REG_REGION_NOT_LIVE_REGION", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "REG_REGION_NOT_WORK_REGION", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "LIVE_REGION_NOT_WORK_REGION", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "REG_CITY_NOT_LIVE_CITY", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "REG_CITY_NOT_WORK_CITY", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "LIVE_CITY_NOT_WORK_CITY", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "ORGANIZATION_TYPE", "object", "Candidate", 58, 0, 0.0, "", ""], ["Home train", "EXT_SOURCE_1", "float64", "Candidate", 114584, 173378, 56.381, 0.0145681324124455, 0.962692770561306], ["Home train", "EXT_SOURCE_2", "float64", "Candidate", 119831, 660, 0.215, 8.173616518884397e-08, 0.8549996664047012], ["Home train", "EXT_SOURCE_3", "float64", "Candidate", 814, 60965, 19.825, 0.0005272652387098, 0.8960095494948396], ["Home train", "APARTMENTS_AVG", "float64", "Candidate", 2339, 156061, 50.75, 0.0, 1.0], ["Home train", "BASEMENTAREA_AVG", "float64", "Candidate", 3780, 179943, 58.516, 0.0, 1.0], ["Home train", "YEARS_BEGINEXPLUATATION_AVG", "float64", "Candidate", 285, 150007, 48.781, 0.0, 1.0], ["Home train", "YEARS_BUILD_AVG", "float64", "Candidate", 149, 204488, 66.498, 0.0, 1.0], ["Home train", "COMMONAREA_AVG", "float64", "Candidate", 3181, 214865, 69.872, 0.0, 1.0], ["Home train", "ELEVATORS_AVG", "float64", "Candidate", 257, 163891, 53.296, 0.0, 1.0], ["Home train", "ENTRANCES_AVG", "float64", "Candidate", 285, 154828, 50.349, 0.0, 1.0], ["Home train", "FLOORSMAX_AVG", "float64", "Candidate", 403, 153020, 49.761, 0.0, 1.0], ["Home train", "FLOORSMIN_AVG", "float64", "Candidate", 305, 208642, 67.849, 0.0, 1.0], ["Home train", "LANDAREA_AVG", "float64", "Candidate", 3527, 182590, 59.377, 0.0, 1.0], ["Home train", "LIVINGAPARTMENTS_AVG", "float64", "Candidate", 1868, 210199, 68.355, 0.0, 1.0], ["Home train", "LIVINGAREA_AVG", "float64", "Candidate", 5199, 154350, 50.193, 0.0, 1.0], ["Home train", "NONLIVINGAPARTMENTS_AVG", "float64", "Candidate", 386, 213514, 69.433, 0.0, 1.0], ["Home train", "NONLIVINGAREA_AVG", "float64", "Candidate", 3290, 169682, 55.179, 0.0, 1.0], ["Home train", "APARTMENTS_MODE", "float64", "Candidate", 760, 156061, 50.75, 0.0, 1.0], ["Home train", "BASEMENTAREA_MODE", "float64", "Candidate", 3841, 179943, 58.516, 0.0, 1.0], ["Home train", "YEARS_BEGINEXPLUATATION_MODE", "float64", "Candidate", 221, 150007, 48.781, 0.0, 1.0], ["Home train", "YEARS_BUILD_MODE", "float64", "Candidate", 154, 204488, 66.498, 0.0, 1.0], ["Home train", "COMMONAREA_MODE", "float64", "Candidate", 3128, 214865, 69.872, 0.0, 1.0], ["Home train", "ELEVATORS_MODE", "float64", "Candidate", 26, 163891, 53.296, 0.0, 1.0], ["Home train", "ENTRANCES_MODE", "float64", "Candidate", 30, 154828, 50.349, 0.0, 1.0], ["Home train", "FLOORSMAX_MODE", "float64", "Candidate", 25, 153020, 49.761, 0.0, 1.0], ["Home train", "FLOORSMIN_MODE", "float64", "Candidate", 25, 208642, 67.849, 0.0, 1.0], ["Home train", "LANDAREA_MODE", "float64", "Candidate", 3563, 182590, 59.377, 0.0, 1.0], ["Home train", "LIVINGAPARTMENTS_MODE", "float64", "Candidate", 736, 210199, 68.355, 0.0, 1.0], ["Home train", "LIVINGAREA_MODE", "float64", "Candidate", 5301, 154350, 50.193, 0.0, 1.0], ["Home train", "NONLIVINGAPARTMENTS_MODE", "float64", "Candidate", 167, 213514, 69.433, 0.0, 1.0], ["Home train", "NONLIVINGAREA_MODE", "float64", "Candidate", 3327, 169682, 55.179, 0.0, 1.0], ["Home train", "APARTMENTS_MEDI", "float64", "Candidate", 1148, 156061, 50.75, 0.0, 1.0], ["Home train", "BASEMENTAREA_MEDI", "float64", "Candidate", 3772, 179943, 58.516, 0.0, 1.0], ["Home train", "YEARS_BEGINEXPLUATATION_MEDI", "float64", "Candidate", 245, 150007, 48.781, 0.0, 1.0], ["Home train", "YEARS_BUILD_MEDI", "float64", "Candidate", 151, 204488, 66.498, 0.0, 1.0], ["Home train", "COMMONAREA_MEDI", "float64", "Candidate", 3202, 214865, 69.872, 0.0, 1.0], ["Home train", "ELEVATORS_MEDI", "float64", "Candidate", 46, 163891, 53.296, 0.0, 1.0], ["Home train", "ENTRANCES_MEDI", "float64", "Candidate", 46, 154828, 50.349, 0.0, 1.0], ["Home train", "FLOORSMAX_MEDI", "float64", "Candidate", 49, 153020, 49.761, 0.0, 1.0], ["Home train", "FLOORSMIN_MEDI", "float64", "Candidate", 47, 208642, 67.849, 0.0, 1.0], ["Home train", "LANDAREA_MEDI", "float64", "Candidate", 3560, 182590, 59.377, 0.0, 1.0], ["Home train", "LIVINGAPARTMENTS_MEDI", "float64", "Candidate", 1097, 210199, 68.355, 0.0, 1.0], ["Home train", "LIVINGAREA_MEDI", "float64", "Candidate", 5281, 154350, 50.193, 0.0, 1.0], ["Home train", "NONLIVINGAPARTMENTS_MEDI", "float64", "Candidate", 214, 213514, 69.433, 0.0, 1.0], ["Home train", "NONLIVINGAREA_MEDI", "float64", "Candidate", 3323, 169682, 55.179, 0.0, 1.0], ["Home train", "FONDKAPREMONT_MODE", "object", "Candidate", 4, 210295, 68.386, "", ""], ["Home train", "HOUSETYPE_MODE", "object", "Candidate", 3, 154297, 50.176, "", ""], ["Home train", "TOTALAREA_MODE", "float64", "Candidate", 5116, 148431, 48.269, 0.0, 1.0], ["Home train", "WALLSMATERIAL_MODE", "object", "Candidate", 7, 156341, 50.841, "", ""], ["Home train", "EMERGENCYSTATE_MODE", "object", "Candidate", 2, 145755, 47.398, "", ""], ["Home train", "OBS_30_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 33, 1021, 0.332, 0.0, 348.0], ["Home train", "DEF_30_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 10, 1021, 0.332, 0.0, 34.0], ["Home train", "OBS_60_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 33, 1021, 0.332, 0.0, 344.0], ["Home train", "DEF_60_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 9, 1021, 0.332, 0.0, 24.0], ["Home train", "DAYS_LAST_PHONE_CHANGE", "float64", "Candidate", 3773, 1, 0.0, -4292.0, 0.0], ["Home train", "FLAG_DOCUMENT_2", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_3", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_4", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_5", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_6", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_7", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_8", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_9", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_10", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_11", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_12", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_13", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_14", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_15", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_16", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_17", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_18", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_19", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_20", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "FLAG_DOCUMENT_21", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home train", "AMT_REQ_CREDIT_BUREAU_HOUR", "float64", "Candidate", 5, 41519, 13.502, 0.0, 4.0], ["Home train", "AMT_REQ_CREDIT_BUREAU_DAY", "float64", "Candidate", 9, 41519, 13.502, 0.0, 9.0], ["Home train", "AMT_REQ_CREDIT_BUREAU_WEEK", "float64", "Candidate", 9, 41519, 13.502, 0.0, 8.0], ["Home train", "AMT_REQ_CREDIT_BUREAU_MON", "float64", "Candidate", 24, 41519, 13.502, 0.0, 27.0], ["Home train", "AMT_REQ_CREDIT_BUREAU_QRT", "float64", "Candidate", 11, 41519, 13.502, 0.0, 261.0], ["Home train", "AMT_REQ_CREDIT_BUREAU_YEAR", "float64", "Candidate", 25, 41519, 13.502, 0.0, 25.0], ["Home test", "SK_ID_CURR", "int64", "Exclude ID", 48744, 0, 0.0, "", ""], ["Home test", "NAME_CONTRACT_TYPE", "object", "Candidate", 2, 0, 0.0, "", ""], ["Home test", "CODE_GENDER", "object", "Review fairness", 2, 0, 0.0, "", ""], ["Home test", "FLAG_OWN_CAR", "object", "Candidate", 2, 0, 0.0, "", ""], ["Home test", "FLAG_OWN_REALTY", "object", "Candidate", 2, 0, 0.0, "", ""], ["Home test", "CNT_CHILDREN", "int64", "Candidate", 11, 0, 0.0, 0, 20], ["Home test", "AMT_INCOME_TOTAL", "float64", "Candidate", 606, 0, 0.0, 26941.5, 4410000.0], ["Home test", "AMT_CREDIT", "float64", "Candidate", 2937, 0, 0.0, 45000.0, 2245500.0], ["Home test", "AMT_ANNUITY", "float64", "Candidate", 7491, 24, 0.049, 2295.0, 180576.0], ["Home test", "AMT_GOODS_PRICE", "float64", "Candidate", 677, 0, 0.0, 45000.0, 2245500.0], ["Home test", "NAME_TYPE_SUITE", "object", "Candidate", 7, 911, 1.869, "", ""], ["Home test", "NAME_INCOME_TYPE", "object", "Candidate", 7, 0, 0.0, "", ""], ["Home test", "NAME_EDUCATION_TYPE", "object", "Candidate", 5, 0, 0.0, "", ""], ["Home test", "NAME_FAMILY_STATUS", "object", "Candidate", 5, 0, 0.0, "", ""], ["Home test", "NAME_HOUSING_TYPE", "object", "Candidate", 6, 0, 0.0, "", ""], ["Home test", "REGION_POPULATION_RELATIVE", "float64", "Candidate", 81, 0, 0.0, 0.0002529999999999, 0.072508], ["Home test", "DAYS_BIRTH", "int64", "Review fairness", 15477, 0, 0.0, -25195, -7338], ["Home test", "DAYS_EMPLOYED", "int64", "Candidate", 7863, 0, 0.0, -17463, 365243], ["Home test", "DAYS_REGISTRATION", "float64", "Candidate", 12618, 0, 0.0, -23722.0, 0.0], ["Home test", "DAYS_ID_PUBLISH", "int64", "Candidate", 5880, 0, 0.0, -6348, 0], ["Home test", "OWN_CAR_AGE", "float64", "Candidate", 52, 32312, 66.289, 0.0, 74.0], ["Home test", "FLAG_MOBIL", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_EMP_PHONE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_WORK_PHONE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_CONT_MOBILE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_PHONE", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_EMAIL", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "OCCUPATION_TYPE", "object", "Candidate", 18, 15605, 32.014, "", ""], ["Home test", "CNT_FAM_MEMBERS", "float64", "Candidate", 12, 0, 0.0, 1.0, 21.0], ["Home test", "REGION_RATING_CLIENT", "int64", "Candidate", 3, 0, 0.0, 1, 3], ["Home test", "REGION_RATING_CLIENT_W_CITY", "int64", "Candidate", 4, 0, 0.0, -1, 3], ["Home test", "WEEKDAY_APPR_PROCESS_START", "object", "Candidate", 7, 0, 0.0, "", ""], ["Home test", "HOUR_APPR_PROCESS_START", "int64", "Candidate", 24, 0, 0.0, 0, 23], ["Home test", "REG_REGION_NOT_LIVE_REGION", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "REG_REGION_NOT_WORK_REGION", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "LIVE_REGION_NOT_WORK_REGION", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "REG_CITY_NOT_LIVE_CITY", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "REG_CITY_NOT_WORK_CITY", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "LIVE_CITY_NOT_WORK_CITY", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "ORGANIZATION_TYPE", "object", "Candidate", 58, 0, 0.0, "", ""], ["Home test", "EXT_SOURCE_1", "float64", "Candidate", 27207, 20532, 42.122, 0.0134579104986917, 0.9391445326561508], ["Home test", "EXT_SOURCE_2", "float64", "Candidate", 38885, 8, 0.016, 8.09785587553435e-06, 0.8549996664047012], ["Home test", "EXT_SOURCE_3", "float64", "Candidate", 702, 8668, 17.783, 0.0005272652387098, 0.8825303127941461], ["Home test", "APARTMENTS_AVG", "float64", "Candidate", 1543, 23887, 49.005, 0.0, 1.0], ["Home test", "BASEMENTAREA_AVG", "float64", "Candidate", 2816, 27641, 56.706, 0.0, 1.0], ["Home test", "YEARS_BEGINEXPLUATATION_AVG", "float64", "Candidate", 175, 22856, 46.89, 0.0, 1.0], ["Home test", "YEARS_BUILD_AVG", "float64", "Candidate", 130, 31818, 65.276, 0.0, 1.0], ["Home test", "COMMONAREA_AVG", "float64", "Candidate", 2042, 33495, 68.716, 0.0, 1.0], ["Home test", "ELEVATORS_AVG", "float64", "Candidate", 181, 25189, 51.676, 0.0, 1.0], ["Home test", "ENTRANCES_AVG", "float64", "Candidate", 200, 23579, 48.373, 0.0, 1.0], ["Home test", "FLOORSMAX_AVG", "float64", "Candidate", 252, 23321, 47.844, 0.0, 1.0], ["Home test", "FLOORSMIN_AVG", "float64", "Candidate", 198, 32466, 66.605, 0.0, 1.0], ["Home test", "LANDAREA_AVG", "float64", "Candidate", 2540, 28254, 57.964, 0.0, 1.0], ["Home test", "LIVINGAPARTMENTS_AVG", "float64", "Candidate", 1211, 32780, 67.249, 0.0, 1.0], ["Home test", "LIVINGAREA_AVG", "float64", "Candidate", 3848, 23552, 48.318, 0.0, 1.0], ["Home test", "NONLIVINGAPARTMENTS_AVG", "float64", "Candidate", 241, 33347, 68.413, 0.0, 1.0], ["Home test", "NONLIVINGAREA_AVG", "float64", "Candidate", 2026, 26084, 53.512, 0.0, 1.0], ["Home test", "APARTMENTS_MODE", "float64", "Candidate", 636, 23887, 49.005, 0.0, 1.0], ["Home test", "BASEMENTAREA_MODE", "float64", "Candidate", 2835, 27641, 56.706, 0.0, 1.0], ["Home test", "YEARS_BEGINEXPLUATATION_MODE", "float64", "Candidate", 160, 22856, 46.89, 0.0, 1.0], ["Home test", "YEARS_BUILD_MODE", "float64", "Candidate", 132, 31818, 65.276, 0.0, 1.0], ["Home test", "COMMONAREA_MODE", "float64", "Candidate", 2001, 33495, 68.716, 0.0, 1.0], ["Home test", "ELEVATORS_MODE", "float64", "Candidate", 26, 25189, 51.676, 0.0, 1.0], ["Home test", "ENTRANCES_MODE", "float64", "Candidate", 30, 23579, 48.373, 0.0, 1.0], ["Home test", "FLOORSMAX_MODE", "float64", "Candidate", 25, 23321, 47.844, 0.0, 1.0], ["Home test", "FLOORSMIN_MODE", "float64", "Candidate", 25, 32466, 66.605, 0.0, 1.0], ["Home test", "LANDAREA_MODE", "float64", "Candidate", 2560, 28254, 57.964, 0.0, 1.0], ["Home test", "LIVINGAPARTMENTS_MODE", "float64", "Candidate", 602, 32780, 67.249, 0.0, 1.0], ["Home test", "LIVINGAREA_MODE", "float64", "Candidate", 3842, 23552, 48.318, 0.0, 1.0], ["Home test", "NONLIVINGAPARTMENTS_MODE", "float64", "Candidate", 106, 33347, 68.413, 0.0, 1.0], ["Home test", "NONLIVINGAREA_MODE", "float64", "Candidate", 2025, 26084, 53.512, 0.0, 1.0], ["Home test", "APARTMENTS_MEDI", "float64", "Candidate", 918, 23887, 49.005, 0.0, 1.0], ["Home test", "BASEMENTAREA_MEDI", "float64", "Candidate", 2805, 27641, 56.706, 0.0, 1.0], ["Home test", "YEARS_BEGINEXPLUATATION_MEDI", "float64", "Candidate", 169, 22856, 46.89, 0.0, 1.0], ["Home test", "YEARS_BUILD_MEDI", "float64", "Candidate", 129, 31818, 65.276, 0.0, 1.0], ["Home test", "COMMONAREA_MEDI", "float64", "Candidate", 2034, 33495, 68.716, 0.0, 1.0], ["Home test", "ELEVATORS_MEDI", "float64", "Candidate", 43, 25189, 51.676, 0.0, 1.0], ["Home test", "ENTRANCES_MEDI", "float64", "Candidate", 43, 23579, 48.373, 0.0, 1.0], ["Home test", "FLOORSMAX_MEDI", "float64", "Candidate", 47, 23321, 47.844, 0.0, 1.0], ["Home test", "FLOORSMIN_MEDI", "float64", "Candidate", 44, 32466, 66.605, 0.0, 1.0], ["Home test", "LANDAREA_MEDI", "float64", "Candidate", 2562, 28254, 57.964, 0.0, 1.0], ["Home test", "LIVINGAPARTMENTS_MEDI", "float64", "Candidate", 843, 32780, 67.249, 0.0, 1.0], ["Home test", "LIVINGAREA_MEDI", "float64", "Candidate", 3885, 23552, 48.318, 0.0, 1.0], ["Home test", "NONLIVINGAPARTMENTS_MEDI", "float64", "Candidate", 134, 33347, 68.413, 0.0, 1.0], ["Home test", "NONLIVINGAREA_MEDI", "float64", "Candidate", 2030, 26084, 53.512, 0.0, 1.0], ["Home test", "FONDKAPREMONT_MODE", "object", "Candidate", 4, 32797, 67.284, "", ""], ["Home test", "HOUSETYPE_MODE", "object", "Candidate", 3, 23619, 48.455, "", ""], ["Home test", "TOTALAREA_MODE", "float64", "Candidate", 3820, 22624, 46.414, 0.0, 1.0], ["Home test", "WALLSMATERIAL_MODE", "object", "Candidate", 7, 23893, 49.017, "", ""], ["Home test", "EMERGENCYSTATE_MODE", "object", "Candidate", 2, 22209, 45.563, "", ""], ["Home test", "OBS_30_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 28, 29, 0.059, 0.0, 354.0], ["Home test", "DEF_30_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 8, 29, 0.059, 0.0, 34.0], ["Home test", "OBS_60_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 27, 29, 0.059, 0.0, 351.0], ["Home test", "DEF_60_CNT_SOCIAL_CIRCLE", "float64", "Candidate", 7, 29, 0.059, 0.0, 24.0], ["Home test", "DAYS_LAST_PHONE_CHANGE", "float64", "Candidate", 3579, 0, 0.0, -4361.0, 0.0], ["Home test", "FLAG_DOCUMENT_2", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_3", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_4", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_5", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_6", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_7", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_8", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_9", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_10", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_11", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_12", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_13", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_14", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_15", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_16", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_17", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_18", "int64", "Candidate", 2, 0, 0.0, 0, 1], ["Home test", "FLAG_DOCUMENT_19", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_20", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "FLAG_DOCUMENT_21", "int64", "Candidate", 1, 0, 0.0, 0, 0], ["Home test", "AMT_REQ_CREDIT_BUREAU_HOUR", "float64", "Candidate", 3, 6049, 12.41, 0.0, 2.0], ["Home test", "AMT_REQ_CREDIT_BUREAU_DAY", "float64", "Candidate", 3, 6049, 12.41, 0.0, 2.0], ["Home test", "AMT_REQ_CREDIT_BUREAU_WEEK", "float64", "Candidate", 3, 6049, 12.41, 0.0, 2.0], ["Home test", "AMT_REQ_CREDIT_BUREAU_MON", "float64", "Candidate", 7, 6049, 12.41, 0.0, 6.0], ["Home test", "AMT_REQ_CREDIT_BUREAU_QRT", "float64", "Candidate", 8, 6049, 12.41, 0.0, 7.0], ["Home test", "AMT_REQ_CREDIT_BUREAU_YEAR", "float64", "Candidate", 16, 6049, 12.41, 0.0, 17.0]];
+const el=id=>document.getElementById(id),fmt=n=>typeof n==='number'?n.toLocaleString('en-US',{maximumFractionDigits:6}):n;
+function table(id,heads,rows){el(id).innerHTML='<table><thead><tr>'+heads.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+const stats=Object.entries(data.stats)
+table('inv',['Source','Rows','Fields','Rows with blanks','Key duplicates','Label'],stats.map(([n,s])=>[n,s.rows,s.cols,s.missing_rows,s.key_dupes,n.includes('test')?'None':n==='Card'?'Card default':n==='Score train'?'Credit_Score':'TARGET']))
+const bands=['Poor','Standard','Good']
+table('matrix',['From / to',...bands],data.checks.score_matrix.map((r,i)=>[bands[i],...r.map((v,j)=>i===j?'<b style="color:#087965">'+fmt(v)+'</b>':v)]))
+let months='Jan Feb Mar Apr May Jun Jul Aug'.split(' ')
+for(let [m,...r] of data.checks.monthly)el('series').innerHTML+='<div class=line><span>'+months[m-1]+'–'+months[m]+'</span><div class=bar>'+r.map((n,i)=>'<i title="'+fmt(n)+'" style="background:'+['#c57137','#72878e','#168774'][i]+';width:'+n/125+'%"></i>').join('')+'</div><b>↑ '+(r[2]/125).toFixed(2)+'%</b></div>'
+for(let [n,s] of stats){let pct=(100*s.missing_rows/s.rows).toFixed(2);el('miss').innerHTML+='<div class=line>'+n+'<div class=bar><i style="width:'+pct+'%"></i></div><b>'+pct+'%</b></div>';el('sel').add(new Option(n,n))}
+for(let [n,r] of Object.entries(data.issues))el('flags').innerHTML+='<details><summary>'+n+' · '+Object.keys(r).length+' checks</summary>'+Object.entries(r).map(([k,v])=>'<p>'+k+' — <strong>'+fmt(v)+'</strong></p>').join('')+'</details>'
+let only=false;
+function draw(){let r=fields.filter(f=>(!el('sel').value||f[0]===el('sel').value)&&f[1].toLowerCase().includes(el('q').value.trim().toLowerCase())&&(!only||f[5]>0)).sort((a,b)=>b[6]-a[6]);el('count').textContent=r.length+' of '+fields.length+' column entries';table('inventory',['Table','Field','Type','Role','Distinct','Missing','% missing','Min','Max'],r)}
+el('q').oninput=el('sel').onchange=draw;el('toggle').onclick=()=>{only=!only;el('toggle').textContent=only?'Show all fields':'Missing only';draw()};draw()
+</script></html>

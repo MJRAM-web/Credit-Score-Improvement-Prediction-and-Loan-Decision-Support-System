@@ -1,0 +1,58 @@
+[
+  {
+    "width": 320,
+    "routes": 10,
+    "focus": true,
+    "chart_selection": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "routes": 10,
+    "focus": true,
+    "chart_selection": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "routes": 10,
+    "focus": true,
+    "chart_selection": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 880,
+    "routes": 10,
+    "focus": true,
+    "chart_selection": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 881,
+    "routes": 10,
+    "focus": true,
+    "chart_selection": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1024,
+    "routes": 10,
+    "focus": true,
+    "chart_selection": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "routes": 10,
+    "focus": true,
+    "chart_selection": true,
+    "overflow": false,
+    "errors": []
+  }
+]

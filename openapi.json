@@ -1,0 +1,3996 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Verified credit research API",
+    "version": "1.0.0",
+    "description": "Module 18. Firebase ID token with verified email required."
+  },
+  "paths": {
+    "/v1/predict/score": {
+      "post": {
+        "summary": "Category movement",
+        "description": "Three periods ending now. d1 and u1 refer to last month, d2 and u2 to two months ago. Debt and EMI ratios are percentages.",
+        "operationId": "v1_predict_score",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "band",
+                  "prev",
+                  "delay",
+                  "d1",
+                  "d2",
+                  "util",
+                  "u1",
+                  "u2",
+                  "months",
+                  "debt",
+                  "emi",
+                  "loans",
+                  "queries",
+                  "late",
+                  "minimum",
+                  "mix"
+                ],
+                "properties": {
+                  "band": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "multipleOf": 1,
+                    "description": "0 Poor, 1 Standard, 2 Good"
+                  },
+                  "prev": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "multipleOf": 1,
+                    "description": "0 Poor, 1 Standard, 2 Good"
+                  },
+                  "delay": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 67,
+                    "multipleOf": 1,
+                    "description": "Signed days late"
+                  },
+                  "d1": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 67,
+                    "multipleOf": 1,
+                    "description": "Signed days late"
+                  },
+                  "d2": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 67,
+                    "multipleOf": 1,
+                    "description": "Signed days late"
+                  },
+                  "util": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 50,
+                    "multipleOf": 0.1,
+                    "description": "Utilisation percent"
+                  },
+                  "u1": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 50,
+                    "multipleOf": 0.1,
+                    "description": "Utilisation percent"
+                  },
+                  "u2": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 50,
+                    "multipleOf": 0.1,
+                    "description": "Utilisation percent"
+                  },
+                  "months": {
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 401,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "debt": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.1,
+                    "description": "Percent"
+                  },
+                  "emi": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.1,
+                    "description": "Percent"
+                  },
+                  "loans": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "queries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 30,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "late": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 40,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "minimum": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "multipleOf": 1,
+                    "description": "0 No, 1 Yes, 2 other"
+                  },
+                  "mix": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "multipleOf": 1,
+                    "description": "0 Bad, 1 Standard, 2 Good, 3 unknown"
+                  }
+                }
+              },
+              "example": {
+                "band": 0,
+                "prev": 1,
+                "delay": 26,
+                "d1": 24,
+                "d2": 28,
+                "util": 34,
+                "u1": 32,
+                "u2": 35,
+                "months": 135,
+                "debt": 6,
+                "emi": 16,
+                "loans": 5,
+                "queries": 7,
+                "late": 18,
+                "minimum": 1,
+                "mix": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "score",
+                  "original": {
+                    "probability": {
+                      "decline": 0,
+                      "stable": 0.7304092465426184,
+                      "improve": 0.26959075345738154
+                    },
+                    "most_likely": "stable",
+                    "change_weight": 6,
+                    "weighted_alert": "improve"
+                  },
+                  "candidate": {
+                    "probability": {
+                      "decline": 0,
+                      "stable": 0.6469317801425457,
+                      "improve": 0.3530682198574542
+                    },
+                    "most_likely": "stable",
+                    "change_weight": 1.25,
+                    "weighted_alert": "stable"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/explain/score": {
+      "post": {
+        "summary": "Explain \u00b7 Category movement",
+        "description": "Three periods ending now. d1 and u1 refer to last month, d2 and u2 to two months ago. Debt and EMI ratios are percentages. Contributions compare two supplied profiles in probability units. They do not establish causes.",
+        "operationId": "v1_explain_score",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "profile",
+                  "reference"
+                ],
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "band",
+                      "prev",
+                      "delay",
+                      "d1",
+                      "d2",
+                      "util",
+                      "u1",
+                      "u2",
+                      "months",
+                      "debt",
+                      "emi",
+                      "loans",
+                      "queries",
+                      "late",
+                      "minimum",
+                      "mix"
+                    ],
+                    "properties": {
+                      "band": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2,
+                        "multipleOf": 1,
+                        "description": "0 Poor, 1 Standard, 2 Good"
+                      },
+                      "prev": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2,
+                        "multipleOf": 1,
+                        "description": "0 Poor, 1 Standard, 2 Good"
+                      },
+                      "delay": {
+                        "type": "integer",
+                        "minimum": -5,
+                        "maximum": 67,
+                        "multipleOf": 1,
+                        "description": "Signed days late"
+                      },
+                      "d1": {
+                        "type": "integer",
+                        "minimum": -5,
+                        "maximum": 67,
+                        "multipleOf": 1,
+                        "description": "Signed days late"
+                      },
+                      "d2": {
+                        "type": "integer",
+                        "minimum": -5,
+                        "maximum": 67,
+                        "multipleOf": 1,
+                        "description": "Signed days late"
+                      },
+                      "util": {
+                        "type": "number",
+                        "minimum": 20,
+                        "maximum": 50,
+                        "multipleOf": 0.1,
+                        "description": "Utilisation percent"
+                      },
+                      "u1": {
+                        "type": "number",
+                        "minimum": 20,
+                        "maximum": 50,
+                        "multipleOf": 0.1,
+                        "description": "Utilisation percent"
+                      },
+                      "u2": {
+                        "type": "number",
+                        "minimum": 20,
+                        "maximum": 50,
+                        "multipleOf": 0.1,
+                        "description": "Utilisation percent"
+                      },
+                      "months": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 401,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "debt": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "multipleOf": 0.1,
+                        "description": "Percent"
+                      },
+                      "emi": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "multipleOf": 0.1,
+                        "description": "Percent"
+                      },
+                      "loans": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "queries": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 30,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "late": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "minimum": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2,
+                        "multipleOf": 1,
+                        "description": "0 No, 1 Yes, 2 other"
+                      },
+                      "mix": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3,
+                        "multipleOf": 1,
+                        "description": "0 Bad, 1 Standard, 2 Good, 3 unknown"
+                      }
+                    }
+                  },
+                  "reference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "band",
+                      "prev",
+                      "delay",
+                      "d1",
+                      "d2",
+                      "util",
+                      "u1",
+                      "u2",
+                      "months",
+                      "debt",
+                      "emi",
+                      "loans",
+                      "queries",
+                      "late",
+                      "minimum",
+                      "mix"
+                    ],
+                    "properties": {
+                      "band": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2,
+                        "multipleOf": 1,
+                        "description": "0 Poor, 1 Standard, 2 Good"
+                      },
+                      "prev": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2,
+                        "multipleOf": 1,
+                        "description": "0 Poor, 1 Standard, 2 Good"
+                      },
+                      "delay": {
+                        "type": "integer",
+                        "minimum": -5,
+                        "maximum": 67,
+                        "multipleOf": 1,
+                        "description": "Signed days late"
+                      },
+                      "d1": {
+                        "type": "integer",
+                        "minimum": -5,
+                        "maximum": 67,
+                        "multipleOf": 1,
+                        "description": "Signed days late"
+                      },
+                      "d2": {
+                        "type": "integer",
+                        "minimum": -5,
+                        "maximum": 67,
+                        "multipleOf": 1,
+                        "description": "Signed days late"
+                      },
+                      "util": {
+                        "type": "number",
+                        "minimum": 20,
+                        "maximum": 50,
+                        "multipleOf": 0.1,
+                        "description": "Utilisation percent"
+                      },
+                      "u1": {
+                        "type": "number",
+                        "minimum": 20,
+                        "maximum": 50,
+                        "multipleOf": 0.1,
+                        "description": "Utilisation percent"
+                      },
+                      "u2": {
+                        "type": "number",
+                        "minimum": 20,
+                        "maximum": 50,
+                        "multipleOf": 0.1,
+                        "description": "Utilisation percent"
+                      },
+                      "months": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 401,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "debt": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "multipleOf": 0.1,
+                        "description": "Percent"
+                      },
+                      "emi": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "multipleOf": 0.1,
+                        "description": "Percent"
+                      },
+                      "loans": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "queries": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 30,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "late": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "minimum": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2,
+                        "multipleOf": 1,
+                        "description": "0 No, 1 Yes, 2 other"
+                      },
+                      "mix": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3,
+                        "multipleOf": 1,
+                        "description": "0 Bad, 1 Standard, 2 Good, 3 unknown"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "profile": {
+                  "band": 0,
+                  "prev": 1,
+                  "delay": 26,
+                  "d1": 24,
+                  "d2": 28,
+                  "util": 34,
+                  "u1": 32,
+                  "u2": 35,
+                  "months": 135,
+                  "debt": 6,
+                  "emi": 16,
+                  "loans": 5,
+                  "queries": 7,
+                  "late": 18,
+                  "minimum": 1,
+                  "mix": 0
+                },
+                "reference": {
+                  "band": 1,
+                  "prev": 1,
+                  "delay": 10,
+                  "d1": 12,
+                  "d2": 14,
+                  "util": 33,
+                  "u1": 32,
+                  "u2": 31,
+                  "months": 180,
+                  "debt": 4,
+                  "emi": 8,
+                  "loans": 3,
+                  "queries": 4,
+                  "late": 12,
+                  "minimum": 0,
+                  "mix": 1
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "score",
+                  "original": [
+                    {
+                      "target": "decline",
+                      "reference": 0.03663798346800499,
+                      "contributions": {
+                        "Current category": -0.016578907644723594,
+                        "Recent history": -0.014565700727117506,
+                        "Payment record": -0.00026402038874854324,
+                        "Card utilisation": -0.00012714750691060055,
+                        "Debt and instalments": -0.008623176968430723,
+                        "Credit experience": 0.0035209697679259785
+                      },
+                      "estimate": 0,
+                      "residual": -6.938893903907228e-18
+                    },
+                    {
+                      "target": "stable",
+                      "reference": 0.9078861310929469,
+                      "contributions": {
+                        "Current category": 0.22038633384415096,
+                        "Recent history": -0.28458404105295027,
+                        "Payment record": 0.010808805368561778,
+                        "Card utilisation": 0.00011762208812378107,
+                        "Debt and instalments": -0.13214703091980723,
+                        "Credit experience": 0.007941426121592552
+                      },
+                      "estimate": 0.7304092465426184,
+                      "residual": -8.326672684688674e-17
+                    },
+                    {
+                      "target": "improve",
+                      "reference": 0.05547588543904813,
+                      "contributions": {
+                        "Current category": -0.20380742619942738,
+                        "Recent history": 0.29914974178006776,
+                        "Payment record": -0.010544784979813239,
+                        "Card utilisation": 9.525418786817768e-06,
+                        "Debt and instalments": 0.14077020788823796,
+                        "Credit experience": -0.011462395889518555
+                      },
+                      "estimate": 0.26959075345738154,
+                      "residual": 2.7755575615628914e-17
+                    }
+                  ],
+                  "candidate": [
+                    {
+                      "target": "decline",
+                      "reference": 0.06116784273347139,
+                      "contributions": {
+                        "Current category": -0.03251350682060312,
+                        "Recent history": -0.023204873665729063,
+                        "Payment record": -2.6565401243966283e-05,
+                        "Card utilisation": 0,
+                        "Debt and instalments": -0.009951476462127774,
+                        "Credit experience": 0.004528579616232536
+                      },
+                      "estimate": 0,
+                      "residual": 0
+                    },
+                    {
+                      "target": "stable",
+                      "reference": 0.8559680975459618,
+                      "contributions": {
+                        "Current category": 0.14844360198275364,
+                        "Recent history": -0.25243267922743967,
+                        "Payment record": 0.0018598301880571077,
+                        "Card utilisation": 0,
+                        "Debt and instalments": -0.10544002522390189,
+                        "Credit experience": -0.001467045122885224
+                      },
+                      "estimate": 0.6469317801425457,
+                      "residual": -5.551115123125783e-17
+                    },
+                    {
+                      "target": "improve",
+                      "reference": 0.08286405972056693,
+                      "contributions": {
+                        "Current category": -0.11593009516215058,
+                        "Recent history": 0.2756375528931686,
+                        "Payment record": -0.0018332647868131893,
+                        "Card utilisation": 0,
+                        "Debt and instalments": 0.11539150168602971,
+                        "Credit experience": -0.0030615344933473715
+                      },
+                      "estimate": 0.3530682198574542,
+                      "residual": 1.1102230246251565e-16
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/predict/core": {
+      "post": {
+        "summary": "Repayment difficulty",
+        "description": "Use original Home Credit periods and units. Do not substitute the rupee budget. Flags use research cutoffs only.",
+        "operationId": "v1_predict_core",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "income",
+                  "credit",
+                  "annuity",
+                  "years",
+                  "contract"
+                ],
+                "properties": {
+                  "income": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "credit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "annuity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "years": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 80,
+                    "multipleOf": 0.1,
+                    "description": ""
+                  },
+                  "contract": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1,
+                    "description": "0 cash, 1 revolving"
+                  }
+                }
+              },
+              "example": {
+                "income": 135000,
+                "credit": 450000,
+                "annuity": 32000,
+                "years": 1,
+                "contract": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "core",
+                  "original": {
+                    "probability": {
+                      "no_difficulty": 0.8946122135207866,
+                      "difficulty": 0.10538778647921344
+                    },
+                    "study_cutoff": 0.10424785429137698,
+                    "flag": true
+                  },
+                  "candidate": {
+                    "probability": {
+                      "no_difficulty": 0.9161753804110455,
+                      "difficulty": 0.08382461958895443
+                    },
+                    "study_cutoff": 0.11024831013104942,
+                    "flag": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/explain/core": {
+      "post": {
+        "summary": "Explain \u00b7 Repayment difficulty",
+        "description": "Use original Home Credit periods and units. Do not substitute the rupee budget. Flags use research cutoffs only. Contributions compare two supplied profiles in probability units. They do not establish causes.",
+        "operationId": "v1_explain_core",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "profile",
+                  "reference"
+                ],
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "income",
+                      "credit",
+                      "annuity",
+                      "years",
+                      "contract"
+                    ],
+                    "properties": {
+                      "income": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "credit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "annuity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "years": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 80,
+                        "multipleOf": 0.1,
+                        "description": ""
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": "0 cash, 1 revolving"
+                      }
+                    }
+                  },
+                  "reference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "income",
+                      "credit",
+                      "annuity",
+                      "years",
+                      "contract"
+                    ],
+                    "properties": {
+                      "income": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "credit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "annuity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "years": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 80,
+                        "multipleOf": 0.1,
+                        "description": ""
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": "0 cash, 1 revolving"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "profile": {
+                  "income": 135000,
+                  "credit": 450000,
+                  "annuity": 32000,
+                  "years": 1,
+                  "contract": 0
+                },
+                "reference": {
+                  "income": 180000,
+                  "credit": 540000,
+                  "annuity": 27000,
+                  "years": 6,
+                  "contract": 0
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "core",
+                  "original": [
+                    {
+                      "target": "no_difficulty",
+                      "reference": 0.9089959121555812,
+                      "contributions": {
+                        "Loan amounts and ratios": 0.018706405495898578,
+                        "Employment duration": -0.03309010413069319,
+                        "Contract type": 0
+                      },
+                      "estimate": 0.8946122135207866,
+                      "residual": 3.469446951953614e-18
+                    },
+                    {
+                      "target": "difficulty",
+                      "reference": 0.09100408784441882,
+                      "contributions": {
+                        "Loan amounts and ratios": -0.018706405495898592,
+                        "Employment duration": 0.033090104130693215,
+                        "Contract type": 0
+                      },
+                      "estimate": 0.10538778647921344,
+                      "residual": -3.469446951953614e-18
+                    }
+                  ],
+                  "candidate": [
+                    {
+                      "target": "no_difficulty",
+                      "reference": 0.9193353215706207,
+                      "contributions": {
+                        "Loan amounts and ratios": 0.031884279488940515,
+                        "Employment duration": -0.0350442206485157,
+                        "Contract type": 0
+                      },
+                      "estimate": 0.9161753804110455,
+                      "residual": 0
+                    },
+                    {
+                      "target": "difficulty",
+                      "reference": 0.0806646784293793,
+                      "contributions": {
+                        "Loan amounts and ratios": -0.03188427948894051,
+                        "Employment duration": 0.03504422064851564,
+                        "Contract type": 0
+                      },
+                      "estimate": 0.08382461958895443,
+                      "residual": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/predict/expanded": {
+      "post": {
+        "summary": "Expanded application",
+        "description": "Use original Home Credit periods and units. Do not substitute the rupee budget. Flags use research cutoffs only.",
+        "operationId": "v1_predict_expanded",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "income",
+                  "credit",
+                  "annuity",
+                  "years",
+                  "contract",
+                  "queries",
+                  "priceMissing"
+                ],
+                "properties": {
+                  "income": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "credit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "annuity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "years": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 80,
+                    "multipleOf": 0.1,
+                    "description": ""
+                  },
+                  "contract": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1,
+                    "description": "0 cash, 1 revolving"
+                  },
+                  "queries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "priceMissing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1,
+                    "description": ""
+                  }
+                }
+              },
+              "example": {
+                "income": 135000,
+                "credit": 450000,
+                "annuity": 32000,
+                "years": 1,
+                "contract": 0,
+                "queries": 4,
+                "priceMissing": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "expanded",
+                  "original": {
+                    "probability": {
+                      "no_difficulty": 0.9024351958830712,
+                      "difficulty": 0.09756480411692878
+                    },
+                    "study_cutoff": 0.10137154039577236,
+                    "flag": false
+                  },
+                  "candidate": {
+                    "probability": {
+                      "no_difficulty": 0.9000315024212066,
+                      "difficulty": 0.09996849757879347
+                    },
+                    "study_cutoff": 0.11013295122888242,
+                    "flag": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/explain/expanded": {
+      "post": {
+        "summary": "Explain \u00b7 Expanded application",
+        "description": "Use original Home Credit periods and units. Do not substitute the rupee budget. Flags use research cutoffs only. Contributions compare two supplied profiles in probability units. They do not establish causes.",
+        "operationId": "v1_explain_expanded",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "profile",
+                  "reference"
+                ],
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "income",
+                      "credit",
+                      "annuity",
+                      "years",
+                      "contract",
+                      "queries",
+                      "priceMissing"
+                    ],
+                    "properties": {
+                      "income": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "credit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "annuity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "years": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 80,
+                        "multipleOf": 0.1,
+                        "description": ""
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": "0 cash, 1 revolving"
+                      },
+                      "queries": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "priceMissing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": ""
+                      }
+                    }
+                  },
+                  "reference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "income",
+                      "credit",
+                      "annuity",
+                      "years",
+                      "contract",
+                      "queries",
+                      "priceMissing"
+                    ],
+                    "properties": {
+                      "income": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "credit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "annuity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "years": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 80,
+                        "multipleOf": 0.1,
+                        "description": ""
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": "0 cash, 1 revolving"
+                      },
+                      "queries": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "priceMissing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": ""
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "profile": {
+                  "income": 135000,
+                  "credit": 450000,
+                  "annuity": 32000,
+                  "years": 1,
+                  "contract": 0,
+                  "queries": 4,
+                  "priceMissing": 0
+                },
+                "reference": {
+                  "income": 180000,
+                  "credit": 540000,
+                  "annuity": 27000,
+                  "years": 6,
+                  "contract": 0,
+                  "queries": 1,
+                  "priceMissing": 0
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "expanded",
+                  "original": [
+                    {
+                      "target": "no_difficulty",
+                      "reference": 0.909456202125156,
+                      "contributions": {
+                        "Loan amounts and ratios": 0.02490332571999145,
+                        "Employment duration": -0.030669969405356583,
+                        "Contract type": 0,
+                        "Bureau enquiries": -0.0012543625567196606
+                      },
+                      "estimate": 0.9024351958830712,
+                      "residual": 1.734723475976807e-18
+                    },
+                    {
+                      "target": "difficulty",
+                      "reference": 0.09054379787484397,
+                      "contributions": {
+                        "Loan amounts and ratios": -0.024903325719991445,
+                        "Employment duration": 0.030669969405356566,
+                        "Contract type": 0,
+                        "Bureau enquiries": 0.0012543625567196862
+                      },
+                      "estimate": 0.09756480411692878,
+                      "residual": 0
+                    }
+                  ],
+                  "candidate": [
+                    {
+                      "target": "no_difficulty",
+                      "reference": 0.9157271396093092,
+                      "contributions": {
+                        "Loan amounts and ratios": 0.016527737683580013,
+                        "Employment duration": -0.03472313509912173,
+                        "Contract type": 0,
+                        "Bureau enquiries": 0.002499760227439085
+                      },
+                      "estimate": 0.9000315024212066,
+                      "residual": 0
+                    },
+                    {
+                      "target": "difficulty",
+                      "reference": 0.0842728603906908,
+                      "contributions": {
+                        "Loan amounts and ratios": -0.016527737683580034,
+                        "Employment duration": 0.03472313509912176,
+                        "Contract type": 0,
+                        "Bureau enquiries": -0.002499760227439063
+                      },
+                      "estimate": 0.09996849757879347,
+                      "residual": 6.938893903907228e-18
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/predict/external": {
+      "post": {
+        "summary": "External-score benchmark",
+        "description": "Use original Home Credit periods and units. Do not substitute the rupee budget. Flags use research cutoffs only.",
+        "operationId": "v1_predict_external",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "income",
+                  "credit",
+                  "annuity",
+                  "years",
+                  "contract",
+                  "queries",
+                  "priceMissing",
+                  "s2",
+                  "s3"
+                ],
+                "properties": {
+                  "income": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "credit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "annuity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "years": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 80,
+                    "multipleOf": 0.1,
+                    "description": ""
+                  },
+                  "contract": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1,
+                    "description": "0 cash, 1 revolving"
+                  },
+                  "queries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "priceMissing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "s2": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1e-06,
+                    "description": ""
+                  },
+                  "s3": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1e-06,
+                    "description": ""
+                  }
+                }
+              },
+              "example": {
+                "income": 135000,
+                "credit": 450000,
+                "annuity": 32000,
+                "years": 1,
+                "contract": 0,
+                "queries": 4,
+                "priceMissing": 0,
+                "s2": 0.28,
+                "s3": 0.24
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "external",
+                  "original": {
+                    "probability": {
+                      "no_difficulty": 0.7719002516378775,
+                      "difficulty": 0.22809974836212257
+                    },
+                    "study_cutoff": 0.14791110154631718,
+                    "flag": true
+                  },
+                  "candidate": {
+                    "probability": {
+                      "no_difficulty": 0.8070722497467959,
+                      "difficulty": 0.19292775025320413
+                    },
+                    "study_cutoff": 0.13699795351963873,
+                    "flag": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/explain/external": {
+      "post": {
+        "summary": "Explain \u00b7 External-score benchmark",
+        "description": "Use original Home Credit periods and units. Do not substitute the rupee budget. Flags use research cutoffs only. Contributions compare two supplied profiles in probability units. They do not establish causes.",
+        "operationId": "v1_explain_external",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "profile",
+                  "reference"
+                ],
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "income",
+                      "credit",
+                      "annuity",
+                      "years",
+                      "contract",
+                      "queries",
+                      "priceMissing",
+                      "s2",
+                      "s3"
+                    ],
+                    "properties": {
+                      "income": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "credit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "annuity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "years": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 80,
+                        "multipleOf": 0.1,
+                        "description": ""
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": "0 cash, 1 revolving"
+                      },
+                      "queries": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "priceMissing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "s2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1e-06,
+                        "description": ""
+                      },
+                      "s3": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1e-06,
+                        "description": ""
+                      }
+                    }
+                  },
+                  "reference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "income",
+                      "credit",
+                      "annuity",
+                      "years",
+                      "contract",
+                      "queries",
+                      "priceMissing",
+                      "s2",
+                      "s3"
+                    ],
+                    "properties": {
+                      "income": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "credit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "annuity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "years": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 80,
+                        "multipleOf": 0.1,
+                        "description": ""
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": "0 cash, 1 revolving"
+                      },
+                      "queries": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "priceMissing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "s2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1e-06,
+                        "description": ""
+                      },
+                      "s3": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "multipleOf": 1e-06,
+                        "description": ""
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "profile": {
+                  "income": 135000,
+                  "credit": 450000,
+                  "annuity": 32000,
+                  "years": 1,
+                  "contract": 0,
+                  "queries": 4,
+                  "priceMissing": 0,
+                  "s2": 0.28,
+                  "s3": 0.24
+                },
+                "reference": {
+                  "income": 180000,
+                  "credit": 540000,
+                  "annuity": 27000,
+                  "years": 6,
+                  "contract": 0,
+                  "queries": 1,
+                  "priceMissing": 0,
+                  "s2": 0.62,
+                  "s3": 0.65
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "external",
+                  "original": [
+                    {
+                      "target": "no_difficulty",
+                      "reference": 0.9576728356335966,
+                      "contributions": {
+                        "Loan amounts and ratios": 0.012354486416967403,
+                        "Employment duration": -0.02098049384554029,
+                        "Contract type": 0,
+                        "Bureau enquiries": 0,
+                        "External scores": -0.17714657656714627
+                      },
+                      "estimate": 0.7719002516378775,
+                      "residual": 0
+                    },
+                    {
+                      "target": "difficulty",
+                      "reference": 0.042327164366403415,
+                      "contributions": {
+                        "Loan amounts and ratios": -0.012354486416967375,
+                        "Employment duration": 0.020980493845540286,
+                        "Contract type": 0,
+                        "Bureau enquiries": 0,
+                        "External scores": 0.17714657656714627
+                      },
+                      "estimate": 0.22809974836212257,
+                      "residual": -2.7755575615628914e-17
+                    }
+                  ],
+                  "candidate": [
+                    {
+                      "target": "no_difficulty",
+                      "reference": 0.9544595887200981,
+                      "contributions": {
+                        "Loan amounts and ratios": 0.04096678645015866,
+                        "Employment duration": -0.021088510691090016,
+                        "Contract type": 0,
+                        "Bureau enquiries": -0.005644675246303382,
+                        "External scores": -0.16162093948606737
+                      },
+                      "estimate": 0.8070722497467959,
+                      "residual": -2.7755575615628914e-17
+                    },
+                    {
+                      "target": "difficulty",
+                      "reference": 0.04554041127990197,
+                      "contributions": {
+                        "Loan amounts and ratios": -0.04096678645015865,
+                        "Employment duration": 0.021088510691090027,
+                        "Contract type": 0,
+                        "Bureau enquiries": 0.005644675246303372,
+                        "External scores": 0.16162093948606743
+                      },
+                      "estimate": 0.19292775025320413,
+                      "residual": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/predict/card": {
+      "post": {
+        "summary": "Card default",
+        "description": "Use six periods in newest-first order and one consistent currency.",
+        "operationId": "v1_predict_card",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "limit",
+                  "status",
+                  "bills",
+                  "paid"
+                ],
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "status": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -2,
+                      "maximum": 8,
+                      "multipleOf": 1,
+                      "description": ""
+                    },
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "description": "Six months, newest first"
+                  },
+                  "bills": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -1000000000,
+                      "maximum": 1000000000,
+                      "multipleOf": 1,
+                      "description": ""
+                    },
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "description": "Six months, newest first"
+                  },
+                  "paid": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000,
+                      "multipleOf": 1,
+                      "description": ""
+                    },
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "description": "Six months, newest first"
+                  }
+                }
+              },
+              "example": {
+                "limit": 100000,
+                "status": [
+                  2,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                "bills": [
+                  91000,
+                  88000,
+                  84000,
+                  82000,
+                  79000,
+                  76000
+                ],
+                "paid": [
+                  0,
+                  0,
+                  0,
+                  2700,
+                  3000,
+                  4000
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "card",
+                  "original": {
+                    "probability": {
+                      "no_default": 0.36971499076406644,
+                      "default": 0.6302850092359336
+                    },
+                    "study_cutoff": 0.2611432931510073,
+                    "flag": true
+                  },
+                  "candidate": {
+                    "probability": {
+                      "no_default": 0.32693111130019736,
+                      "default": 0.6730688886998026
+                    },
+                    "study_cutoff": 0.2614861702385445,
+                    "flag": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/explain/card": {
+      "post": {
+        "summary": "Explain \u00b7 Card default",
+        "description": "Use six periods in newest-first order and one consistent currency. Contributions compare two supplied profiles in probability units. They do not establish causes.",
+        "operationId": "v1_explain_card",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "profile",
+                  "reference"
+                ],
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "limit",
+                      "status",
+                      "bills",
+                      "paid"
+                    ],
+                    "properties": {
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "status": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -2,
+                          "maximum": 8,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "bills": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -1000000000,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "paid": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      }
+                    }
+                  },
+                  "reference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "limit",
+                      "status",
+                      "bills",
+                      "paid"
+                    ],
+                    "properties": {
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "status": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -2,
+                          "maximum": 8,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "bills": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -1000000000,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "paid": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "profile": {
+                  "limit": 100000,
+                  "status": [
+                    2,
+                    2,
+                    3,
+                    0,
+                    0,
+                    0
+                  ],
+                  "bills": [
+                    91000,
+                    88000,
+                    84000,
+                    82000,
+                    79000,
+                    76000
+                  ],
+                  "paid": [
+                    0,
+                    0,
+                    0,
+                    2700,
+                    3000,
+                    4000
+                  ]
+                },
+                "reference": {
+                  "limit": 100000,
+                  "status": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "bills": [
+                    23000,
+                    25000,
+                    21500,
+                    22000,
+                    20000,
+                    15000
+                  ],
+                  "paid": [
+                    3600,
+                    4500,
+                    3800,
+                    3100,
+                    3200,
+                    2400
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "card",
+                  "original": [
+                    {
+                      "target": "no_default",
+                      "reference": 0.9225601912964267,
+                      "contributions": {
+                        "Repayment status": -0.5896476893954871,
+                        "Statement balances": 0.06071118488801157,
+                        "Payment amounts": -0.02390869602488473,
+                        "Credit limit": 0
+                      },
+                      "estimate": 0.36971499076406644,
+                      "residual": 0
+                    },
+                    {
+                      "target": "default",
+                      "reference": 0.07743980870357321,
+                      "contributions": {
+                        "Repayment status": 0.5896476893954871,
+                        "Statement balances": -0.06071118488801157,
+                        "Payment amounts": 0.023908696024884768,
+                        "Credit limit": 0
+                      },
+                      "estimate": 0.6302850092359336,
+                      "residual": 0
+                    }
+                  ],
+                  "candidate": [
+                    {
+                      "target": "no_default",
+                      "reference": 0.9112810496017724,
+                      "contributions": {
+                        "Repayment status": -0.5900440152494117,
+                        "Statement balances": 0.02861606176222725,
+                        "Payment amounts": -0.022921984814390506,
+                        "Credit limit": 0
+                      },
+                      "estimate": 0.32693111130019736,
+                      "residual": -1.1102230246251565e-16
+                    },
+                    {
+                      "target": "default",
+                      "reference": 0.08871895039822766,
+                      "contributions": {
+                        "Repayment status": 0.5900440152494117,
+                        "Statement balances": -0.028616061762227266,
+                        "Payment amounts": 0.02292198481439047,
+                        "Credit limit": 0
+                      },
+                      "estimate": 0.6730688886998026,
+                      "residual": 1.1102230246251565e-16
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/predict/card_ratio": {
+      "post": {
+        "summary": "Card ratios",
+        "description": "Use six periods in newest-first order and one consistent currency.",
+        "operationId": "v1_predict_card_ratio",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "limit",
+                  "status",
+                  "bills",
+                  "paid"
+                ],
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "status": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -2,
+                      "maximum": 8,
+                      "multipleOf": 1,
+                      "description": ""
+                    },
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "description": "Six months, newest first"
+                  },
+                  "bills": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -1000000000,
+                      "maximum": 1000000000,
+                      "multipleOf": 1,
+                      "description": ""
+                    },
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "description": "Six months, newest first"
+                  },
+                  "paid": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000,
+                      "multipleOf": 1,
+                      "description": ""
+                    },
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "description": "Six months, newest first"
+                  }
+                }
+              },
+              "example": {
+                "limit": 100000,
+                "status": [
+                  2,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                "bills": [
+                  91000,
+                  88000,
+                  84000,
+                  82000,
+                  79000,
+                  76000
+                ],
+                "paid": [
+                  0,
+                  0,
+                  0,
+                  2700,
+                  3000,
+                  4000
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "card_ratio",
+                  "original": {
+                    "probability": {
+                      "no_default": 0.38780300939579815,
+                      "default": 0.6121969906042019
+                    },
+                    "study_cutoff": 0.23546287373543126,
+                    "flag": true
+                  },
+                  "candidate": {
+                    "probability": {
+                      "no_default": 0.3384680168454387,
+                      "default": 0.6615319831545613
+                    },
+                    "study_cutoff": 0.2559394483420271,
+                    "flag": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/explain/card_ratio": {
+      "post": {
+        "summary": "Explain \u00b7 Card ratios",
+        "description": "Use six periods in newest-first order and one consistent currency. Contributions compare two supplied profiles in probability units. They do not establish causes.",
+        "operationId": "v1_explain_card_ratio",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "profile",
+                  "reference"
+                ],
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "limit",
+                      "status",
+                      "bills",
+                      "paid"
+                    ],
+                    "properties": {
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "status": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -2,
+                          "maximum": 8,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "bills": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -1000000000,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "paid": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      }
+                    }
+                  },
+                  "reference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "limit",
+                      "status",
+                      "bills",
+                      "paid"
+                    ],
+                    "properties": {
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000,
+                        "multipleOf": 1,
+                        "description": ""
+                      },
+                      "status": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -2,
+                          "maximum": 8,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "bills": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -1000000000,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      },
+                      "paid": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000,
+                          "multipleOf": 1,
+                          "description": ""
+                        },
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "description": "Six months, newest first"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "profile": {
+                  "limit": 100000,
+                  "status": [
+                    2,
+                    2,
+                    3,
+                    0,
+                    0,
+                    0
+                  ],
+                  "bills": [
+                    91000,
+                    88000,
+                    84000,
+                    82000,
+                    79000,
+                    76000
+                  ],
+                  "paid": [
+                    0,
+                    0,
+                    0,
+                    2700,
+                    3000,
+                    4000
+                  ]
+                },
+                "reference": {
+                  "limit": 100000,
+                  "status": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "bills": [
+                    23000,
+                    25000,
+                    21500,
+                    22000,
+                    20000,
+                    15000
+                  ],
+                  "paid": [
+                    3600,
+                    4500,
+                    3800,
+                    3100,
+                    3200,
+                    2400
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "model": "card_ratio",
+                  "original": [
+                    {
+                      "target": "no_default",
+                      "reference": 0.9172281074334717,
+                      "contributions": {
+                        "Repayment status": -0.5729382526113397,
+                        "Statement balances": 0.07595492272446144,
+                        "Payment amounts": -0.03244176815079532
+                      },
+                      "estimate": 0.38780300939579815,
+                      "residual": 0
+                    },
+                    {
+                      "target": "default",
+                      "reference": 0.08277189256652828,
+                      "contributions": {
+                        "Repayment status": 0.5729382526113397,
+                        "Statement balances": -0.07595492272446143,
+                        "Payment amounts": 0.03244176815079531
+                      },
+                      "estimate": 0.6121969906042019,
+                      "residual": 0
+                    }
+                  ],
+                  "candidate": [
+                    {
+                      "target": "no_default",
+                      "reference": 0.9129729995200753,
+                      "contributions": {
+                        "Repayment status": -0.5774572537922958,
+                        "Statement balances": 0.032839279258904105,
+                        "Payment amounts": -0.029887008141244804
+                      },
+                      "estimate": 0.3384680168454387,
+                      "residual": 0
+                    },
+                    {
+                      "target": "default",
+                      "reference": 0.08702700047992468,
+                      "contributions": {
+                        "Repayment status": 0.577457253792296,
+                        "Statement balances": -0.03283927925890406,
+                        "Payment amounts": 0.029887008141244807
+                      },
+                      "estimate": 0.6615319831545613,
+                      "residual": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/review": {
+      "post": {
+        "summary": "Review a loan case",
+        "description": "Home Credit source units only. Out-of-range estimates are withheld. No approval or rejection.",
+        "operationId": "v1_review",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "income",
+                  "credit",
+                  "annuity",
+                  "years",
+                  "contract"
+                ],
+                "properties": {
+                  "income": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "credit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "annuity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "years": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 80,
+                    "multipleOf": 0.1,
+                    "description": ""
+                  },
+                  "contract": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1,
+                    "description": "0 cash, 1 revolving"
+                  }
+                }
+              },
+              "example": {
+                "income": 135000,
+                "credit": 450000,
+                "annuity": 32000,
+                "years": 1,
+                "contract": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "screen": "split",
+                  "outside": [],
+                  "near_edge": [],
+                  "original": {
+                    "probability": {
+                      "no_difficulty": 0.8946122135207866,
+                      "difficulty": 0.10538778647921344
+                    },
+                    "study_cutoff": 0.10424785429137698,
+                    "flag": true
+                  },
+                  "candidate": {
+                    "probability": {
+                      "no_difficulty": 0.9161753804110455,
+                      "difficulty": 0.08382461958895443
+                    },
+                    "study_cutoff": 0.11024831013104942,
+                    "flag": false
+                  },
+                  "next": "Review the disagreement and verify obligations."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/scenarios": {
+      "post": {
+        "summary": "What-if scenarios and checklist",
+        "description": "Two observed months plus one hypothetical cycle. The category stays fixed through that cycle. The target must not exceed current utilisation.",
+        "operationId": "v1_scenarios",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "band",
+                  "delay",
+                  "prior",
+                  "util",
+                  "past",
+                  "months",
+                  "debt",
+                  "emi",
+                  "loans",
+                  "queries",
+                  "late",
+                  "minimum",
+                  "mix",
+                  "goal"
+                ],
+                "properties": {
+                  "band": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "multipleOf": 1,
+                    "description": "0 Poor, 1 Standard, 2 Good"
+                  },
+                  "delay": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 67,
+                    "multipleOf": 1,
+                    "description": "Signed days late"
+                  },
+                  "prior": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 67,
+                    "multipleOf": 1,
+                    "description": "Signed days late"
+                  },
+                  "util": {
+                    "type": "number",
+                    "minimum": 20.2,
+                    "maximum": 49.5,
+                    "multipleOf": 0.1,
+                    "description": ""
+                  },
+                  "past": {
+                    "type": "number",
+                    "minimum": 20.2,
+                    "maximum": 49.5,
+                    "multipleOf": 0.1,
+                    "description": ""
+                  },
+                  "months": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 400,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "debt": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.1,
+                    "description": "Percent"
+                  },
+                  "emi": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.1,
+                    "description": "Percent"
+                  },
+                  "loans": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "queries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 30,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "late": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 40,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "minimum": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "multipleOf": 1,
+                    "description": "0 No, 1 Yes, 2 other"
+                  },
+                  "mix": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "multipleOf": 1,
+                    "description": "0 Bad, 1 Standard, 2 Good, 3 unknown"
+                  },
+                  "goal": {
+                    "type": "number",
+                    "minimum": 20.2,
+                    "maximum": 49.5,
+                    "multipleOf": 0.1,
+                    "description": ""
+                  }
+                }
+              },
+              "example": {
+                "band": 1,
+                "delay": 3,
+                "prior": 5,
+                "util": 38,
+                "past": 36,
+                "months": 180,
+                "debt": 4,
+                "emi": 8,
+                "loans": 3,
+                "queries": 4,
+                "late": 12,
+                "minimum": 0,
+                "mix": 1,
+                "goal": 32
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "order": [
+                    "decline",
+                    "stable",
+                    "improve"
+                  ],
+                  "focus": "improve",
+                  "scenarios": [
+                    {
+                      "name": "repeat",
+                      "original": [
+                        0.03753386276061455,
+                        0.9058262189787376,
+                        0.05663991826064788
+                      ],
+                      "candidate": [
+                        0.06763811373196606,
+                        0.8495273043980057,
+                        0.08283458187002829
+                      ],
+                      "training_windows": 538,
+                      "sparse": false,
+                      "change": [
+                        0,
+                        0
+                      ],
+                      "directions_disagree": false
+                    },
+                    {
+                      "name": "on_time",
+                      "original": [
+                        0.03973778305375048,
+                        0.903571299829531,
+                        0.05669091711671845
+                      ],
+                      "candidate": [
+                        0.06977850071371848,
+                        0.844765642947008,
+                        0.08545585633927362
+                      ],
+                      "training_windows": 40,
+                      "sparse": false,
+                      "change": [
+                        5.0998856070565146e-05,
+                        0.00262127446924533
+                      ],
+                      "directions_disagree": false
+                    },
+                    {
+                      "name": "lower_use",
+                      "original": [
+                        0.043193668117382004,
+                        0.8983808213858884,
+                        0.0584255104967297
+                      ],
+                      "candidate": [
+                        0.06739519610396874,
+                        0.8486230773483838,
+                        0.08398172654764756
+                      ],
+                      "training_windows": 543,
+                      "sparse": false,
+                      "change": [
+                        0.0017855922360818163,
+                        0.001147144677619269
+                      ],
+                      "directions_disagree": false
+                    },
+                    {
+                      "name": "combined",
+                      "original": [
+                        0.043185094043427866,
+                        0.8982024900716641,
+                        0.05861241588490809
+                      ],
+                      "candidate": [
+                        0.06952555425685666,
+                        0.8438380617987226,
+                        0.08663638394442082
+                      ],
+                      "training_windows": 34,
+                      "sparse": false,
+                      "change": [
+                        0.0019724976242602096,
+                        0.003801802074392527
+                      ],
+                      "directions_disagree": false
+                    }
+                  ],
+                  "checklist": [
+                    "Set a reminder and check the due date.",
+                    "Review spending against your selected utilisation target of 32%."
+                  ],
+                  "caution": "Historical associations only. Never intentionally pay late to change an estimate."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/budget": {
+      "post": {
+        "summary": "Monthly budget",
+        "description": "Whole rupees. Compare two quoted monthly instalments, one at a time. Drop is a whole percentage.",
+        "operationId": "v1_budget",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "income",
+                  "essentials",
+                  "existing",
+                  "reserve",
+                  "drop",
+                  "emiA",
+                  "emiB"
+                ],
+                "properties": {
+                  "income": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "essentials": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "existing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "reserve": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "drop": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "emiA": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "emiB": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  }
+                }
+              },
+              "example": {
+                "income": 60000,
+                "essentials": 24000,
+                "existing": 8000,
+                "reserve": 6000,
+                "drop": 15,
+                "emiA": 11000,
+                "emiB": 16000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "free": 22000,
+                  "loss": 9000,
+                  "offers": [
+                    {
+                      "emi": 11000,
+                      "left": 11000,
+                      "stress": 2000,
+                      "share": 0.31666666666666665,
+                      "state": "positive"
+                    },
+                    {
+                      "emi": 16000,
+                      "left": 6000,
+                      "stress": -3000,
+                      "share": 0.4,
+                      "state": "exposed"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    },
+    "/v1/finance": {
+      "post": {
+        "summary": "EMI and prepayment",
+        "description": "Principal and budget in rupees. Fixed annual rate in percent. Extra payment follows the specified Plan A instalment. Set schedule to 1 for monthly rows.",
+        "operationId": "v1_finance",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "income",
+                  "essentials",
+                  "existing",
+                  "reserve",
+                  "drop",
+                  "principal",
+                  "rate",
+                  "monthsA",
+                  "monthsB",
+                  "after",
+                  "extra",
+                  "schedule"
+                ],
+                "properties": {
+                  "income": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "essentials": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "existing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "reserve": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "drop": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "principal": {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 50000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "rate": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 24,
+                    "multipleOf": 0.01,
+                    "description": ""
+                  },
+                  "monthsA": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 360,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "monthsB": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 360,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "after": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 360,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "extra": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50000000,
+                    "multipleOf": 1,
+                    "description": ""
+                  },
+                  "schedule": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "multipleOf": 1,
+                    "description": ""
+                  }
+                }
+              },
+              "example": {
+                "income": 60000,
+                "essentials": 24000,
+                "existing": 8000,
+                "reserve": 6000,
+                "drop": 15,
+                "principal": 500000,
+                "rate": 10,
+                "monthsA": 60,
+                "monthsB": 84,
+                "after": 12,
+                "extra": 50000,
+                "schedule": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "planA": {
+                    "emi_rupees": 10623.52,
+                    "months": 60,
+                    "interest_paise": 13741133,
+                    "total_paise": 63741133,
+                    "extra_paise": 0
+                  },
+                  "planB": {
+                    "emi_rupees": 8300.59,
+                    "months": 84,
+                    "interest_paise": 19724975,
+                    "total_paise": 69724975,
+                    "extra_paise": 0
+                  },
+                  "prepaidA": {
+                    "emi_rupees": 10623.52,
+                    "months": 54,
+                    "interest_paise": 11474219,
+                    "total_paise": 61474219,
+                    "extra_paise": 5000000
+                  },
+                  "saved_interest_paise": 2266914,
+                  "saved_months": 6,
+                  "limits_rupees_now_then_stressed": {
+                    "A": [
+                      1035438,
+                      611849
+                    ],
+                    "B": [
+                      1325206,
+                      783076
+                    ]
+                  },
+                  "budget_rupees": {
+                    "free": 22000,
+                    "loss": 9000,
+                    "offers": [
+                      {
+                        "emi": 10624,
+                        "left": 11376,
+                        "stress": 2376,
+                        "share": 0.3104,
+                        "state": "positive"
+                      },
+                      {
+                        "emi": 8301,
+                        "left": 13699,
+                        "stress": 4699,
+                        "share": 0.27168333333333333,
+                        "state": "positive"
+                      }
+                    ]
+                  },
+                  "extra_month_remaining_paise": -3862352
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 16 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "error": "Invalid field",
+                  "field": "body"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "Unverified email or disallowed origin"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "firebase": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Firebase ID token"
+      }
+    }
+  },
+  "security": [
+    {
+      "firebase": []
+    }
+  ]
+}

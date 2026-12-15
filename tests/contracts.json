@@ -1,0 +1,114 @@
+{
+  "/v1/predict/score": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/explain/score": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/predict/core": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/explain/core": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/predict/expanded": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/explain/expanded": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/predict/external": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/explain/external": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/predict/card": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/explain/card": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/predict/card_ratio": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/explain/card_ratio": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/review": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/scenarios": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/budget": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  },
+  "/v1/finance": {
+    "schema": true,
+    "example": true,
+    "incomplete": 422,
+    "anonymous": 401,
+    "unverified": 403
+  }
+}

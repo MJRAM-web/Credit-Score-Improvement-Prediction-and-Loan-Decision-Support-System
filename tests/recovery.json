@@ -1,0 +1,11 @@
+[
+  "Stale create preserved the first entry",
+  "Stale edit preserved the newer value",
+  "Stale deletion preserved the newer entry",
+  "Lost acknowledgement and retry produced one saved result",
+  "History outage blocked edits and exports until reload",
+  "Account history cleared old values and recovered",
+  "Sign-out cleared the displayed account and input values",
+  "Second account on the same page started with empty records",
+  "Original session retained its own record"
+]
