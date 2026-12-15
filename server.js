@@ -5,7 +5,13 @@ const {routes,validate}=require('./lib/routes');
 const local=process.env.FIREBASE_MODE!=='cloud';
 if(local)process.env.FIREBASE_AUTH_EMULATOR_HOST='127.0.0.1:9099';
 else if(process.env.FIREBASE_AUTH_EMULATOR_HOST||process.env.FIRESTORE_EMULATOR_HOST)throw Error('Cloud mode cannot use emulator settings');
-const config=local?{projectId:'demo-credit-lab',apiKey:'demo-no-key',appId:'demo-credit-web',authDomain:'localhost'}:require('./web-config.json');
+const hosted=process.env.CREDIT_HOSTED==='1';
+const domain=process.env.RENDER_EXTERNAL_HOSTNAME;
+if(hosted&&(local||!/^[-a-z0-9]+[.]onrender[.]com$/.test(domain)||!process.env.FIREBASE_WEB_CONFIG))throw Error('Invalid hosted settings');
+const config=local?{projectId:'demo-credit-lab',apiKey:'demo-no-key',appId:'demo-credit-web',authDomain:'localhost'}:hosted?JSON.parse(process.env.FIREBASE_WEB_CONFIG):require('./web-config.json');
+if(hosted){
+ if(config.projectId!=='credit-score-decision-support'||Object.keys(config).length!==4||!['projectId','authDomain','apiKey','appId'].every(k=>typeof config[k]==='string'&&config[k]))throw Error('Invalid public Firebase settings');
+}
 const auth=getAuth(initializeApp({projectId:config.projectId}));
 const file=f=>fs.readFileSync(path.join(__dirname,f));
 const assets={'/':['text/html',file('index.html')],'/client.js':['text/javascript',file('client.js')],'/config':['application/json',JSON.stringify({config,local,examples:Object.fromEntries(Object.entries(routes).map(([k,v])=>[k,{title:v.title,note:v.note,input:v.example}]))})]};
@@ -16,7 +22,10 @@ const server=http.createServer({requestTimeout:10000},async(req,res)=>{
   res.end(typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v));
  };
  const url=req.url,port=req.socket.localPort,host=req.headers.host;
- if(!['localhost:'+port,'127.0.0.1:'+port].includes(host)||req.headers.origin&&req.headers.origin!=='http://'+host)return send(403,{error:'Local requests only'});
+ if(hosted){
+  if(url==='/healthz'&&req.method==='GET')return send(200,{ok:true});
+  if(host!==domain||req.headers.origin&&req.headers.origin!=='https://'+domain)return send(403,{error:'Invalid origin'});
+ }else if(!['localhost:'+port,'127.0.0.1:'+port].includes(host)||req.headers.origin&&req.headers.origin!=='http://'+host)return send(403,{error:'Local requests only'});
  if(req.method==='GET'&&Object.hasOwn(assets,url)){const [mime,data]=assets[url];return send(200,data,mime)}
  if(!Object.hasOwn(routes,url))return send(404,{error:'Unknown endpoint'});
  if(req.method!=='POST')return send(405,{error:'Use POST'});
@@ -34,4 +43,5 @@ const server=http.createServer({requestTimeout:10000},async(req,res)=>{
   send(200,r.run(obj));
  }catch(e){if(!res.headersSent)send(e.status===422?422:e instanceof SyntaxError?400:500,{error:e.status===422?e.field+' · '+e.message:'Unable to process request.'})}
 });
-server.listen(3018,'127.0.0.1',()=>console.log('http://127.0.0.1:3018/ '+(local?'Emulator mode':'Firebase cloud mode')));
+if(hosted)server.listen(Number(process.env.PORT||10000),'0.0.0.0');
+else server.listen(3018,'127.0.0.1',()=>console.log('http://127.0.0.1:3018/ '+(local?'Emulator mode':'Firebase cloud mode')));
