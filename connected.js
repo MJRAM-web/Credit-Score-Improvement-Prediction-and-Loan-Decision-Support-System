@@ -1,3 +1,5 @@
+import './shell';
+import {bindStudio} from './studioPanel';
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,browserSessionPersistence,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,onAuthStateChanged,signOut,reload} from 'firebase/auth';
 import {getFirestore,connectFirestoreEmulator,collection,doc,getDoc,setDoc,runTransaction,deleteDoc,getDocs,orderBy,query,limit,serverTimestamp} from 'firebase/firestore/lite';
@@ -36,7 +38,7 @@ const action=fn=>async e=>{
  }finally{if(loginFlow)busy=false;if(button)button.disabled=false}
 };
 async function main(){
- const {local,config,examples}=await (await fetch('/config')).json();
+ const {local,config,examples,integrated}=await (await fetch('/config')).json();
  const app=initializeApp(config),auth=initializeAuth(app,{persistence:browserSessionPersistence}),db=getFirestore(app);
  if(local){
   connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
@@ -118,6 +120,8 @@ async function main(){
  async function display(u){
   requestID++;feedback.textContent='';stop();tell('');if(!u)$('email').value='';$('password').value='';$('name').value='';$('hello').textContent='My account';$('history').replaceChildren();
   $('account').textContent=u?.email||'';$('logout').hidden=!u;$('guest').hidden=!!u;$('pending').hidden=!u||u.emailVerified;
+  bindStudio(integrated&&u?.emailVerified?async()=>{guard(u);return u.getIdToken()}:null)
+  $('sync').textContent='';
   if(!u?.emailVerified)return;
   const pending=new WeakMap();
   start({badge:$('mode').textContent,report:(frame,id)=>frame.src='/reports/'+id,history:()=>history(u),
@@ -157,8 +161,21 @@ async function main(){
      if(!snapshot.exists())tx.set(ref,{...item,created:serverTimestamp()});
      else if(!Object.keys(item).every(k=>snapshot.data()[k]===item[k]))throw Error('Summary mismatch')
     });
+    guard(u);
+    const persisted=await getDoc(ref);
+    guard(u);
+    if(!persisted.exists()||!Object.keys(item).every(k=>persisted.data()[k]===item[k]))throw Error('Cloud confirmation unavailable.');
+    sessionStorage.setItem('credit:last:'+u.uid,ref.id);
+    $('sync').textContent='Saved prediction confirmed by Firestore.';
    }
   });
+  const last=sessionStorage.getItem('credit:last:'+u.uid);
+  if(last&&/^[A-Za-z0-9]{20}$/.test(last)){
+   const saved=await getDoc(doc(results(u),last));
+   if(auth.currentUser!==u)return;
+   if(saved.exists())$('sync').textContent='Last prediction retrieved from Firestore after sign-in.';
+   else sessionStorage.removeItem('credit:last:'+u.uid)
+  }
   const p=await getDoc(profile(u));if(auth.currentUser!==u)return;
   if(p.exists()){$('name').value=p.data().name;$('hello').textContent='Welcome, '+p.data().name}
  }

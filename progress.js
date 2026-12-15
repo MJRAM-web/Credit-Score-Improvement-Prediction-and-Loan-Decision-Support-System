@@ -1,3 +1,4 @@
+const paint=(...args)=>require('./views').paint(...args);
 'use strict';
 const names={score:'Category improvement',core:'Loan difficulty · application',expanded:'Loan difficulty · expanded',external:'Loan difficulty · external scores',card:'Card default · full',card_ratio:'Card default · ratios'};
 const bands=['Poor','Standard','Good'];
@@ -70,13 +71,13 @@ async function dashboard(api,root,current,tell){
  const mock=example();
  async function load(){
   const token=++revision;
-  root.innerHTML='<article>Loading your progress…</article>';
+  paint(root,'<article>Loading your progress…</article>');
   const [m,r]=await Promise.allSettled([api.observations(),api.predictions()]);
   if(!current()||token!==revision)return;
   const failed=m.status==='rejected'||r.status==='rejected';
   if(failed){
    months=[];rows=[];
-   root.innerHTML='<article role="alert"><h2>History unavailable</h2><p>Some records could not be loaded. Editing and exports are paused until both histories are available.</p><button id="retry" class="primary">Retry</button></article>';
+   paint(root,'<article role="alert"><h2>History unavailable</h2><p>Some records could not be loaded. Editing and exports are paused until both histories are available.</p><button id="retry" class="primary">Retry</button></article>');
    $('retry').onclick=load;
    return
   }
@@ -86,35 +87,35 @@ async function dashboard(api,root,current,tell){
    if(rows.length)model=rows[0].model;
    first=false
   }
-  paint()
+  refreshDashboard()
  }
- function paint(){
+ function refreshDashboard(){
   if(!current())return;
   const cutoff=period?idx(nowMonth())-period+1:0;
   const selected=(sample?mock.months:months).filter(x=>idx(x.month)>=cutoff&&idx(x.month)<=idx(nowMonth())).sort((a,b)=>idx(a.month)-idx(b.month));
   const recent=(sample?mock.rows:rows).filter(x=>{const d=new Date(x.at);return d.getFullYear()*12+d.getMonth()>=cutoff});
   const filtered=trends(recent,model);
   const stats=summarise(selected),count=selected.length;
-  root.innerHTML='<div class="between section dashHead"><div><small>PERSONAL DASHBOARD</small><h1>My progress</h1></div><div class="actions"><select id="period" aria-label="Time window"><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="12">Last 12 months</option><option value="0">All loaded records</option></select><button id="toggle">'+(sample?'My records':'See example')+'</button></div></div>'+
+  paint(root,'<div class="between section dashHead"><div><small>PERSONAL DASHBOARD</small><h1>My progress</h1></div><div class="actions"><select id="period" aria-label="Time window"><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="12">Last 12 months</option><option value="0">All loaded records</option></select><button id="toggle">'+(sample?'My records':'See example')+'</button></div></div>'+
   (sample?'<div class="sample"><b>Fictional example</b> These entries and estimates stay separate from your records.</div>':api.demo?'<div class="sample">Offline session · Export before reloading. Records are held in memory only.</div>':'<p class="muted">Private account · Most recent 36 check-ins and 50 saved predictions. Filters apply to these records.</p>')+
   '<div class="actions section noPrint dashActions"><button class="primary" id="add">'+(sample?'+ Start my check-in':'+ Add monthly check-in')+'</button>'+((count||filtered.length)?'<button id="exportPdf">Create PDF report</button>':'')+'<a class="link" href="#score">Estimate category change →</a></div><div id="editor"></div>'+
   (stats?overview(stats,count):'<article class="empty"><small>MONTHLY CHECK-INS</small><h2>No check-ins in this period</h2><p>Add a category, payment delay and utilisation for a month. Predictions will never be counted as reported changes.</p></article>')+
   (stats?'<div class="trackGrid"><article class="monthly"><div class="between"><small>SELF-REPORTED HISTORY</small><select id="metric" aria-label="Chart metric"><option value="band">Category</option><option value="use">Utilisation</option></select></div><h2>'+(metric==='band'?'Credit category':'Credit utilisation')+'</h2>'+plot(selected,metric)+'<p class="muted">'+(stats.gaps?stats.gaps+(stats.gaps===1?' missing month.':' missing months.')+' Gaps are left open.':'One point per reported month. No numerical CIBIL scores are inferred.')+'</p></article>'+insights(stats,count)+'</div>':'')+
   '<article class="riskPanel"><div class="between"><small>MODEL ESTIMATES</small><select id="modelFilter" aria-label="Model variant">'+Object.entries(names).map(([k,n])=>'<option value="'+k+'">'+n+' ('+recent.filter(r=>r.model===k).length+')</option>').join('')+'</select></div>'+riskView(filtered)+'</article>'+
   (stats?'<article><div class="between"><h2>Monthly records</h2><button id="exportMonths">Export CSV</button></div>'+table(['Month','Category','Days late','Use',''],selected.slice().reverse().map((r,i)=>[r.month,bands[r.band],r.delay,r.useTenths/10+'%',sample?'':'<button class="edit" data-month="'+r.month+'">Edit</button> <button class="delMonth" data-month="'+r.month+'">Delete</button>']))+'</article>':'')+
-  '<p class="muted">Reports reflect your entries and selected examples. Changes in model estimates can result from different inputs. These records do not establish a change in creditworthiness.</p>';
+  '<p class="muted">Reports reflect your entries and selected examples. Changes in model estimates can result from different inputs. These records do not establish a change in creditworthiness.</p>');
   const {inspect}=require('./interaction');
   inspect(root.querySelector('.monthly svg'),selected,r=>short(r.month)+' · '+bands[r.band]+' · '+r.useTenths/10+'% used','month');
   inspect(root.querySelector('.riskPanel svg'),filtered,(r,i)=>'Save '+(i+1)+' · Original '+pct(r.original)+' · Candidate '+pct(r.candidate),'estimate');
-  const refresh=id=>{const y=$(id).getBoundingClientRect().top;paint();$(id).focus({preventScroll:true});scrollBy(0,$(id).getBoundingClientRect().top-y)};
+  const refresh=id=>{const y=$(id).getBoundingClientRect().top;refreshDashboard();$(id).focus({preventScroll:true});scrollBy(0,$(id).getBoundingClientRect().top-y)};
   $('period').value=period;$('period').onchange=e=>{period=+e.target.value;refresh('period')};
   $('toggle').onclick=()=>{sample=!sample;refresh('toggle')};
   $('modelFilter').value=model;$('modelFilter').onchange=e=>{model=e.target.value;refresh('modelFilter')};
-  $('add').onclick=()=>{if(sample){sample=false;paint()}edit()};
+  $('add').onclick=()=>{if(sample){sample=false;refreshDashboard()}edit()};
   if($('exportPdf')){
    $('exportPdf').onclick=()=>{
-    $('editor').innerHTML='<article class="section"><form id="pdfForm"><small>PDF REPORT</small><h2>'+(sample?'Fictional example':'My records')+'</h2><p>'+names[model]+' · '+(period?'Last '+period+' months':'All loaded records')+'</p><p>Monthly check-ins: '+count+' · Saved estimates: '+filtered.length+'</p><label>Optional report name (English letters, numbers, spaces and basic punctuation)<input type="text" id="alias" autocomplete="off" maxlength="36" placeholder="Student 01"></label><p class="muted">Generated on this device. The name appears only in the PDF. Email and account identifiers are excluded. Keep your copy private.</p><div class="actions"><button class="primary" id="getPDF">Download PDF</button><button type="button" id="dismiss">Cancel</button></div></form></article>';
-    $('dismiss').onclick=()=>{$('editor').replaceChildren();$('exportPdf').focus()};$('alias').focus({preventScroll:true});
+    paint($('editor'),'<article class="section"><form id="pdfForm"><small>PDF REPORT</small><h2>'+(sample?'Fictional example':'My records')+'</h2><p>'+names[model]+' · '+(period?'Last '+period+' months':'All loaded records')+'</p><p>Monthly check-ins: '+count+' · Saved estimates: '+filtered.length+'</p><label>Optional report name (English letters, numbers, spaces and basic punctuation)<input type="text" id="alias" autocomplete="off" maxlength="36" placeholder="Student 01"></label><p class="muted">Generated on this device. The name appears only in the PDF. Email and account identifiers are excluded. Keep your copy private.</p><div class="actions"><button class="primary" id="getPDF">Download PDF</button><button type="button" id="dismiss">Cancel</button></div></form></article>');
+    $('dismiss').onclick=()=>{paint($('editor'),null);$('exportPdf').focus()};$('alias').focus({preventScroll:true});
     $('editor').scrollIntoView({block:'center'});
     $('pdfForm').onsubmit=async e=>{
      e.preventDefault();
@@ -128,7 +129,7 @@ async function dashboard(api,root,current,tell){
       a.download=(sample?'Example_':'')+'Credit_progress_'+model+'_'+nowMonth()+'.pdf';
       const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
       a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-      $('editor').replaceChildren();tell('PDF generated. Check your downloads.')
+      paint($('editor'),null);tell('PDF generated. Check your downloads.')
      }catch{if(current())tell('Could not create the report. Retry with a shorter period.',true)}
      finally{b.disabled=false}
     }
@@ -173,9 +174,9 @@ async function dashboard(api,root,current,tell){
  }
  function edit(record){
   const m=record?.month||nowMonth();
-  $('editor').innerHTML='<article class="section"><form id="checkin"><small>REPORTED MONTH</small><h2>'+(record?'Edit check-in':'Add a check-in')+'</h2><div class="two"><label>Month<input id="month" type="month" required min="2000-01" max="'+nowMonth()+'" value="'+m+'" '+(record?'disabled':'')+'></label><label>Reported category<select id="bandLog" required><option value="">Select category</option>'+bands.map((b,i)=>'<option value="'+i+'">'+b+'</option>').join('')+'</select></label><label>Days late (negative if early)<input id="delayLog" required type="number" min="-31" max="365"></label><label>Utilisation (%)<input id="useLog" required type="number" min="0" max="100" step="0.1"></label></div><p class="muted">One entry per month. Use fictional values. '+(api.demo?'Entries disappear on refresh.':'Saving sends these fields and the update time to your private Firestore profile.')+'</p><div class="actions"><button class="primary" id="commit">Save check-in</button><button type="button" id="cancel">Cancel</button></div></form></article>';
+  paint($('editor'),'<article class="section"><form id="checkin"><small>REPORTED MONTH</small><h2>'+(record?'Edit check-in':'Add a check-in')+'</h2><div class="two"><label>Month<input id="month" type="month" required min="2000-01" max="'+nowMonth()+'" value="'+m+'" '+(record?'disabled':'')+'></label><label>Reported category<select id="bandLog" required><option value="">Select category</option>'+bands.map((b,i)=>'<option value="'+i+'">'+b+'</option>').join('')+'</select></label><label>Days late (negative if early)<input id="delayLog" required type="number" min="-31" max="365"></label><label>Utilisation (%)<input id="useLog" required type="number" min="0" max="100" step="0.1"></label></div><p class="muted">One entry per month. Use fictional values. '+(api.demo?'Entries disappear on refresh.':'Saving sends these fields and the update time to your private Firestore profile.')+'</p><div class="actions"><button class="primary" id="commit">Save check-in</button><button type="button" id="cancel">Cancel</button></div></form></article>');
   if(record){$('bandLog').value=record.band;$('delayLog').value=record.delay;$('useLog').value=record.useTenths/10}
-  $('cancel').onclick=()=>{$('editor').replaceChildren();$('add').focus()};$(record?'bandLog':'month').focus({preventScroll:true});
+  $('cancel').onclick=()=>{paint($('editor'),null);$('add').focus()};$(record?'bandLog':'month').focus({preventScroll:true});
   $('editor').scrollIntoView({block:'center'});
   $('checkin').onsubmit=async e=>{
    e.preventDefault();

@@ -6,3 +6,4 @@ sleep 1
 node tests/access.js
 python tests/recovery.py
 python tests/browser.py live
+if [ "${CREDIT_PYTHON:-}" = 1 ]; then python tests/integration.py; fi

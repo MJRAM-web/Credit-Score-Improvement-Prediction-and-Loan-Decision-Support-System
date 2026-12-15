@@ -1,3 +1,4 @@
+const paint=(...args)=>require('./views').paint(...args);
 const {wire,drawer:menu}=require('./interaction');
 const {dashboard}=require('./progress');
 const spec=require('./openapi.json').paths;
@@ -76,7 +77,7 @@ function tell(s,bad=false){
 function schedule(d){
  const data=()=>d[$('plan').value].rows_paise;
  const headers=['Month','Opening','Principal','Interest','Extra','Payment','Closing'];
- const draw=()=>{$('rows').innerHTML=table(headers,data().map(r=>[r.month,...Object.values(r).slice(1).map(x=>money(x/100))]));$('rows').scrollTop=0};
+ const draw=()=>{paint($('rows'),table(headers,data().map(r=>[r.month,...Object.values(r).slice(1).map(x=>money(x/100))])));$('rows').scrollTop=0};
  $('plan').onchange=draw;draw();
  $('csv').onclick=()=>{
   const csv=[headers.join(','),...data().map(r=>[r.month,...Object.values(r).slice(1).map(x=>(x/100).toFixed(2))].join(','))].join('\r\n');
@@ -87,7 +88,7 @@ function launch(k,model=k,initial=null,draft=null){
  let edited=!!draft;
  const prediction=['score','core','card'].includes(k),path=prediction?'predict/'+model:k,example=op(path).example;
  const select=models[k]?'<label>Model variant<select id="variant">'+Object.entries(models[k]).map(([name,v])=>'<option value="'+name+'" '+(name===model?'selected':'')+'>'+v+'</option>').join('')+'</select></label>':'';
- $('canvas').innerHTML='<div class="section"><small>ANALYSIS TOOLS</small><h1>'+pages[k][0]+'</h1><p>'+pages[k][1]+'</p></div><div class="cols"><form id="fields"><small>INPUTS　/　'+(draft?'EDITED CASE':initial?'TRANSFERRED':'FICTIONAL EXAMPLE')+'</small><p class="muted guide">'+guides[k]+'</p>'+select+fields(path,initial||example)+'<div class="actions"><button id="go" class="primary">'+objName[k]+'</button><button type="button" id="restore">Reset example</button></div></form><div id="results" tabindex="-1" aria-live="polite"></div></div>';
+ paint($('canvas'),'<div class="section"><small>ANALYSIS TOOLS</small><h1>'+pages[k][0]+'</h1><p>'+pages[k][1]+'</p></div><div class="cols"><form id="fields"><small>INPUTS　/　'+(draft?'EDITED CASE':initial?'TRANSFERRED':'FICTIONAL EXAMPLE')+'</small><p class="muted guide">'+guides[k]+'</p>'+select+fields(path,initial||example)+'<div class="actions"><button id="go" class="primary">'+objName[k]+'</button><button type="button" id="restore">Reset example</button></div></form><div id="results" tabindex="-1" aria-live="polite"></div></div>');
  if(select)$('variant').onchange=()=>{
   const m=$('variant').value;
   if(!edited)return launch(k,m);
@@ -103,13 +104,13 @@ function launch(k,model=k,initial=null,draft=null){
  };
  $('restore').onclick=()=>launch(k,model);
  const dest=$('results');
- const invalidate=()=>{epoch++;dest.innerHTML=note('Inputs changed. Run the calculation to refresh this result.');$('go').disabled=false};
+ const invalidate=()=>{epoch++;paint(dest,note('Inputs changed. Run the calculation to refresh this result.'));$('go').disabled=false};
  $('fields').oninput=e=>{if(e.target.id!=='variant'){edited=true;invalidate()}};
  async function run(user){
   if(!$('fields').checkValidity()){invalidate();$('fields').reportValidity();return}
   const id=++epoch,x=read(path),api=adapter.call;
-  const showError=msg=>{dest.innerHTML='<div class="notice warning" role="alert"></div>';dest.firstChild.textContent=msg};
-  dest.innerHTML=note('Calculating…');$('go').disabled=true;
+  const showError=msg=>{paint(dest,'<div class="notice warning" role="alert"></div>');dest.firstChild.textContent=msg};
+  paint(dest,note('Calculating…'));$('go').disabled=true;
   try{
    if(k==='scenarios'&&x.goal>x.util)throw Error('Choose a utilisation target at or below current use.');
    if(k==='finance'&&x.after>x.monthsA)throw Error('Choose a prepayment month within Plan A.');
@@ -118,7 +119,7 @@ function launch(k,model=k,initial=null,draft=null){
    if(review?.screen==='unsupported'){showError('Estimate withheld. Check source units for '+review.outside.join(', ')+'.');return}
    const [d,exp]=await Promise.all([api(path,x),prediction?api('explain/'+model,{profile:x,reference:op('explain/'+model).example.reference}):null]);
    if(id!==epoch)return;
-   dest.innerHTML=prediction?renderPrediction(d,exp,review):k==='finance'?finance(d):k==='budget'?budget(d):renderScenarios(d);
+   paint(dest,prediction?renderPrediction(d,exp,review):k==='finance'?finance(d):k==='budget'?budget(d):renderScenarios(d));
    if(prediction){
     const key=model==='score'?'improve':model.startsWith('card')?'default':'difficulty';
     const btn=$('save');btn.textContent=adapter.demo?'Save in this session':'Save to my account';
@@ -137,31 +138,31 @@ function launch(k,model=k,initial=null,draft=null){
   finally{if(id===epoch){$('go').disabled=false;if(user&&innerWidth<=1100){dest.focus({preventScroll:true});dest.scrollIntoView({block:'start'})}}}
  }
  $('fields').onsubmit=e=>{e.preventDefault();run(true)};
- if(draft)dest.innerHTML=note('Model changed. Complete any blank fields and run the calculation to review this case.');else run(false)
+ if(draft)paint(dest,note('Model changed. Complete any blank fields and run the calculation to review this case.'));else run(false)
 }
 function library(){
- $('canvas').innerHTML='<small>RESEARCH LIBRARY</small><h1>Evidence and methods</h1><p>Open an original interactive study report. Examples in these reports stay separate from your workspace.</p><label>Study report<select id="report">'+titles.map((s,i)=>'<option value="'+(i+1)+'">0'+(i+1)+' · '+s+'</option>').join('')+'</select></label><iframe sandbox="allow-scripts" title="Study report" id="paper"></iframe>';
+ paint($('canvas'),'<small>RESEARCH LIBRARY</small><h1>Evidence and methods</h1><p>Open an original interactive study report. Examples in these reports stay separate from your workspace.</p><label>Study report<select id="report">'+titles.map((s,i)=>'<option value="'+(i+1)+'">0'+(i+1)+' · '+s+'</option>').join('')+'</select></label><iframe sandbox="allow-scripts" title="Study report" id="paper"></iframe>');
  const display=()=>adapter.report($('paper'),+$('report').value);$('report').onchange=display;display()
 }
 async function navigate(initial=false){
  if(!adapter)return;
  const hash=location.hash.slice(1)||'progress',k=Object.hasOwn(pages,hash)?hash:'home',id=++epoch;
  menu(false);tell('');scrollTo(0,0);if(initial!==true)$('main').focus({preventScroll:true});
- $('crumb').textContent=adapter.demo&&k==='account'?'Session saves':pages[k][0];$('profile').hidden=k!=='account';$('canvas').hidden=k==='account';$('canvas').replaceChildren();
+ $('crumb').textContent=adapter.demo&&k==='account'?'Session saves':pages[k][0];$('profile').hidden=k!=='account';$('canvas').hidden=k==='account';paint($('canvas'),null);
  for(const a of $('nav').querySelectorAll('a')){if(a.hash==='#'+k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  const init=transfer;transfer=null;
  if(k==='progress')return dashboard(adapter,$('canvas'),()=>id===epoch,tell);
  if(k==='account'){if(adapter.demo)drawSaved();else await adapter.history().catch(()=>tell('Could not load saved summaries.',true));return}
  if(k==='research')return library();
  if(k!=='home')return launch(k,k,init);
- $('canvas').textContent='Preparing the example…';
+ paint($('canvas'),'Preparing the example…');
  try{
-  const d=await adapter.call('finance',{...op('finance').example,schedule:1});if(epoch===id)$('canvas').innerHTML=home(d)
+  const d=await adapter.call('finance',{...op('finance').example,schedule:1});if(epoch===id)paint($('canvas'),home(d))
  }catch(e){if(epoch===id){$('canvas').textContent=e.message;const btn=document.createElement('button');btn.textContent='Retry';btn.onclick=navigate;$('canvas').append(btn)}}
 }
 function drawSaved(){
  $('hello').textContent='Session summaries';document.querySelector('#profile article').hidden=true;document.querySelector('#profile .cols').style.gridTemplateColumns='1fr';
- $('history').innerHTML=note('Offline demo. Closing or refreshing this page clears the list. The connected version supports verified accounts.')+session.map((a,i)=>'<div class="between"><span>'+a.model+' · '+(a.model==='score'?'Improve':a.model.startsWith('card')?'Default':'Difficulty')+' · '+pct(a.original)+' / '+pct(a.candidate)+'</span><button data-i="'+i+'">Remove</button></div>').join('');
+ paint($('history'),note('Offline demo. Closing or refreshing this page clears the list. The connected version supports verified accounts.')+session.map((a,i)=>'<div class="between"><span>'+a.model+' · '+(a.model==='score'?'Improve':a.model.startsWith('card')?'Default':'Difficulty')+' · '+pct(a.original)+' / '+pct(a.candidate)+'</span><button data-i="'+i+'">Remove</button></div>').join(''));
  $('history').querySelectorAll('button').forEach(b=>b.onclick=()=>{session.splice(+b.dataset.i,1);drawSaved()})
 }
 function start(service){
@@ -174,11 +175,11 @@ function start(service){
   service.record=async r=>{log=[r,...log.filter(x=>x.month!==r.month)].sort((a,b)=>b.month.localeCompare(a.month)).slice(0,36)};
   service.remove=async(kind,id)=>{if(kind==='months')log=log.filter(x=>x.month!==id);else session=session.filter(x=>x.id!==id)}
  }
- $('nav').innerHTML=Object.keys(pages).map(k=>(k==='score'?'<small>ANALYSIS</small>':k==='research'?'<small>WORKSPACE</small>':'')+'<a href="#'+k+'">'+icon(k)+(service.demo&&k==='account'?'Session saves':pages[k][0])+'</a>').join('');
+ paint($('nav'),Object.keys(pages).map(k=>(k==='score'?'<small>ANALYSIS</small>':k==='research'?'<small>WORKSPACE</small>':'')+'<a href="#'+k+'">'+icon(k)+(service.demo&&k==='account'?'Session saves':pages[k][0])+'</a>').join(''));
  $('nav').onclick=e=>{if(e.target.closest('a'))menu(false)};
  $('menu').onclick=()=>menu(!$('side').classList.contains('open'));
  wire();$('skip').onclick=e=>{e.preventDefault();$('main').focus()};
  $('print').onclick=()=>window.print();window.onhashchange=navigate;navigate(true)
 }
-function stop(){adapter=null;epoch++;transfer=null;$('canvas').replaceChildren();$('app').hidden=true;$('signin').hidden=false;menu(false)}
+function stop(){adapter=null;epoch++;transfer=null;paint($('canvas'),null);$('app').hidden=true;$('signin').hidden=false;menu(false)}
 module.exports={start,stop,tell}

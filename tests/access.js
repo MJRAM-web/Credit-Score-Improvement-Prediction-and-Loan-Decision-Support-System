@@ -37,7 +37,16 @@ async function expect(name,req,status){
   const input=op.post.requestBody.content['application/json'];
   const result=await call(root+key,input.example,a.token);
   await expect(key,Promise.resolve(result),200);
-  assert.deepEqual(result.d,op.post.responses['200'].content['application/json'].example,key);
+  const expected=op.post.responses['200'].content['application/json'].example;
+  if(process.env.CREDIT_PYTHON==='1'&&key.startsWith('/v1/predict/')){
+   for(const v of ['original','candidate']){
+    for(const [name,value] of Object.entries(expected[v].probability)){
+     assert.ok(Math.abs(result.d[v].probability[name]-value)<1e-12,key);
+     result.d[v].probability[name]=value;
+    }
+   }
+  }
+  assert.deepEqual(result.d,expected,key);
   assert.deepEqual(require('../lib/routes').routes[key].schema,input.schema,key);
   const missing={...input.example};delete missing[input.schema.required[0]];
   assert.equal((await call(root+key,missing,a.token)).code,422,key);

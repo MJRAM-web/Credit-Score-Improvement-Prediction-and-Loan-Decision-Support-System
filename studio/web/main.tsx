@@ -5,13 +5,18 @@ type Catalog=Record<string,{title:string,target:string,features:Numbers,referenc
 type Row={task:string,model:string,features:string,f1:number,auc:number,loss:number}
 type Result={estimate:number,reference:number,contributions:Numbers,ms:number,residual:number}
 type Metrics={version:string,series:Record<string,Numbers>}
-async function request<T>(path:string,body?:unknown):Promise<T>{
- const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+type Token=()=>Promise<string>
+async function call<T>(token:Token|undefined,path:string,body?:unknown):Promise<T>{
+ const headers=new Headers()
+ if(token)headers.set('Authorization','Bearer '+await token())
+ if(body)headers.set('Content-Type','application/json')
+ const r=await fetch('/api/'+path,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})})
  if(!r.ok)throw Error('Check the feature values and connection, then retry.')
  return r.json()
 }
 const pct=(v:number)=>(100*v).toFixed(2)+'%'
-function App(){
+export function App({token}:{token?:Token}){
+ function request<T>(path:string,body?:unknown){return call<T>(token,path,body)}
  const [models,M]=useState<Catalog>({}),[rows,R]=useState<Row[]>([]),[metrics,T]=useState<Metrics>()
  const [key,K]=useState('core'),[variant,V]=useState('candidate'),[x,X]=useState<Numbers>({})
  const [result,S]=useState<Result>(),[error,E]=useState(''),[busy,B]=useState(false)
@@ -47,4 +52,4 @@ function App(){
  {series?<div className="bar"><strong>{series.count} runs</strong><span>{series.mean_ms.toFixed(1)} ms average</span><span>{pct(series.mean_probability)} mean estimate</span><span>{series.max_residual.toExponential(1)} max SHAP residual</span></div>:'No runs yet'}</article>
  </main>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+const standalone=document.getElementById('root');if(standalone)createRoot(standalone).render(<App/>)

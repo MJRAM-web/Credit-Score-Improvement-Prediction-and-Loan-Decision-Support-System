@@ -1,3 +1,4 @@
+const paint=(...args)=>require('./views').paint(...args);
 'use strict';
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(max-width:880px)');
@@ -31,7 +32,7 @@ function inspect(svg,items,describe,key){
  let at=n-1;
  const bar=document.createElement('div');
  bar.className='reader';bar.id=key+'Reader';
- bar.innerHTML='<button type="button" aria-label="Previous '+key+'">‹</button><output aria-live="polite"></output><button type="button" aria-label="Next '+key+'">›</button>';
+ paint(bar,'<button type="button" aria-label="Previous '+key+'">‹</button><output aria-live="polite"></output><button type="button" aria-label="Next '+key+'">›</button>');
  svg.after(bar);
  const [prev,next]=bar.querySelectorAll('button');
  function show(i){

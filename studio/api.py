@@ -18,7 +18,7 @@ lock = threading.Lock()
 aliases = dict(credit_annuity='annuity_income',delay_change='util_change',
                band_change='util_change',delay_sd='util_change')
 
-def probability(key, variant, x):
+def distribution(key, variant, x):
     spec = models[key]
     model = spec[variant]
     fields = spec['fields']
@@ -36,12 +36,22 @@ def probability(key, variant, x):
                 node = tree[left if go_left else right]
             raw[j] += node
     if len(raw)==1:
-        return 1/(1+math.exp(-raw[0]/model['T']))
+        p=1/(1+math.exp(-raw[0]/model['T']))
+        return [1-p,p]
     weights = [math.exp(v-max(raw)) for v in raw]
     p = [max(1e-10,v/sum(weights))**(1/model['T']) for v in weights]
     if x[0]==0: p[0]=0
     if x[0]==2: p[2]=0
-    return p[2]/sum(p)
+    return [v/sum(p) for v in p]
+
+def probability(key,variant,x):
+    return distribution(key,variant,x)[-1]
+
+@app.post('/internal/inference/{key}')
+def inference(key:str, x:list[float]):
+    if key not in models or len(x)!=len(models[key]['fields']) or not all(map(math.isfinite,x)):
+        raise HTTPException(422,'Invalid input')
+    return {v:distribution(key,v,x) for v in ('original','candidate')}
 
 def shapley(key, variant, x, ref):
     """Exact grouped SHAP with a single explicit reference, in probability units."""

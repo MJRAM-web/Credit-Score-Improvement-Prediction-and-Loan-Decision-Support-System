@@ -1,0 +1,15 @@
+.git
+**/node_modules
+*.log
+*.env
+.env*
+web-config.json
+**/*.joblib
+**/__pycache__
+research/M02/data
+research/M04/tables
+*.zip
+*.pdf
+*.png
+tests/*.png
+studio/web/dist
