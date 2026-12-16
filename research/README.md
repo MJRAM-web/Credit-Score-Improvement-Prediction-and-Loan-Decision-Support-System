@@ -19,7 +19,7 @@ Run with assertions enabled. Use trusted local inputs only. The script regenerat
 2. M05 compares category models using validation macro F1. M06 compares binary classifiers by feature set. The two validation CSVs have 36 rows in total, including repeated models under different inputs. Parallel forest calculations can differ in the last decimals.
 3. M07 uses grouped folds and time-ordered credit movement folds. Candidate settings are locked before evaluation. The baseline experiments have previously examined the same holdout, so this is a retrospective benchmark. An independent future cohort would be needed for external validation.
 4. M12 exports six original and six candidate classifiers into research/M12/lib/assets/models.json and checks byte equality against the application asset. It does not replace the live model. The target SHA-256 is 72f5e5526097c9b3f6b8008cd526bea81c345b00659fcca878ad54c068f4fdd0.
-5. For the optional background-sample explanation study, run python research/M08/explain.py research/M04/tables after retraining. Its 64 training references differ from the studio’s single fictional reference.
+5. For the optional background-sample explanation study, see [the grouped SHAP and permutation summary](M08/explanation-study.json), then run `python research/M08/explain.py research/M04/tables` after retraining to regenerate the six model reports. It uses 64 training references, which differ from the studio’s single fictional reference.
 
 ## Holdout comparison
 
