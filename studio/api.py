@@ -1,57 +1,27 @@
 """Local model research service. No customer records or account access."""
-import csv, hashlib, json, math, threading, time
+import csv, json, math, threading, time
 from pathlib import Path
 from collections import defaultdict
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
+from models.credit_model import distribution, models, predict as predict_model, version
 
 here = Path(__file__).resolve().parent
-blob = (here.parent/'models/models.json').read_bytes()
-version = hashlib.sha256(blob).hexdigest()[:12]
-models = json.loads(blob)
 examples = json.loads((here/'examples.json').read_text())
 app = FastAPI(title='Credit Lab • Research API', version=version)
 stats = defaultdict(lambda: dict(count=0, total_ms=0., sum_probability=0., max_residual=0.))
 lock = threading.Lock()
-aliases = dict(credit_annuity='annuity_income',delay_change='util_change',
-               band_change='util_change',delay_sd='util_change')
-
-def distribution(key, variant, x):
-    spec = models[key]
-    model = spec[variant]
-    fields = spec['fields']
-    row = dict(zip(fields, x, strict=True))
-    if variant == 'candidate':
-        x = [math.nan if row.get(aliases.get(f,f)+'_na') == 1 else row[f] for f in fields]
-    raw = model['bias'].copy()
-    for level in model['trees']:
-        for j, tree in enumerate(level):
-            node = tree[0]
-            while isinstance(node,list):
-                index, cut, left, right, missing = node
-                a = x[index]
-                go_left = missing if math.isnan(a) else a <= cut
-                node = tree[left if go_left else right]
-            raw[j] += node
-    if len(raw)==1:
-        p=1/(1+math.exp(-raw[0]/model['T']))
-        return [1-p,p]
-    weights = [math.exp(v-max(raw)) for v in raw]
-    p = [max(1e-10,v/sum(weights))**(1/model['T']) for v in weights]
-    if x[0]==0: p[0]=0
-    if x[0]==2: p[2]=0
-    return [v/sum(p) for v in p]
-
 def probability(key,variant,x):
     return distribution(key,variant,x)[-1]
 
 @app.post('/internal/inference/{key}')
 def inference(key:str, x:list[float]):
-    if key not in models or len(x)!=len(models[key]['fields']) or not all(map(math.isfinite,x)):
-        raise HTTPException(422,'Invalid input')
-    return {v:distribution(key,v,x) for v in ('original','candidate')}
+    try:
+        return predict_model(key, x)
+    except ValueError as exc:
+        raise HTTPException(422, 'Invalid input') from exc
 
 def shapley(key, variant, x, ref):
     """Exact grouped SHAP with a single explicit reference, in probability units."""

@@ -1,6 +1,5 @@
 from fastapi.testclient import TestClient
-from api import app,examples,models,catalog
-import math
+from studio.api import app,examples,catalog
 client=TestClient(app)
 for key,e in examples.items():
     url='/api/predict/'+key

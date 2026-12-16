@@ -2,10 +2,15 @@
 import argparse
 import json
 
-from studio.api import examples, inference
+from pathlib import Path
+
+from models.credit_model import predict
+
+EXAMPLES = Path(__file__).resolve().parents[1] / 'studio/examples.json'
 
 
 def main():
+    examples = json.loads(EXAMPLES.read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=examples, nargs="?", default="core")
     selected = parser.parse_args().model
@@ -13,7 +18,7 @@ def main():
     print(json.dumps({
         "model": selected,
         "target": example["target"],
-        "probabilities": inference(selected, example["x"]),
+        "probabilities": predict(selected, example["x"]),
     }, indent=2))
 
 

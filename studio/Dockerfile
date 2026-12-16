@@ -9,7 +9,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY studio/requirements.txt ./studio/
 RUN pip install --no-cache-dir -r studio/requirements.txt
-COPY lib/assets/models.json lib/assets/
+COPY models models
 COPY research/M05/results/validation_best.csv research/M05/results/
 COPY research/M06/results/validation.csv research/M06/results/
 COPY studio/api.py studio/examples.json studio/

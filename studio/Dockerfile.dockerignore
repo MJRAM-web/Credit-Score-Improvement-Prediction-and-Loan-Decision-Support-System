@@ -11,6 +11,10 @@ studio/web/*
 !studio/web/tsconfig.json
 !studio/web/index.html
 !studio/web/style.css
-!lib/assets/models.json
+!models/
+models/*
+!models/__init__.py
+!models/credit_model.py
+!models/models.json
 !research/M05/results/validation_best.csv
 !research/M06/results/validation.csv

@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir -r studio/requirements.txt && node --version
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/index.html /app/client.js /app/server.js ./
 COPY lib lib
-COPY models/models.json models/models.json
+COPY models models
 COPY reports reports
 COPY studio/api.py studio/examples.json studio/
 COPY research/M05/results/validation_best.csv research/M05/results/

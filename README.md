@@ -5,7 +5,7 @@ The root Dockerfile builds the signed-in React workspace, Node authentication ga
 
 Run `npm ci`, `npm run typecheck` and `npm run build` to build the web assets. Generated bundles and standalone HTML are created locally. Research reports are retained as documentation used by the app.
 
-**Trained model file:** [`models/models.json`](models/models.json) contains the fitted trees for the six model variants, each with an original and a tuned version. [FastAPI](studio/api.py) loads this JSON for predictions. To regenerate it and the local `.joblib` training checkpoints, follow the [reproduction guide](research/README.md).
+**Trained model file:** [`models/models.json`](models/models.json) contains the fitted trees for the six model variants, each with an original and a tuned version. The [Python model module](models/credit_model.py) loads this JSON for FastAPI and command line predictions. To regenerate it and the local `.joblib` training checkpoints, follow the [reproduction guide](research/README.md).
 
 ## Project structure
 

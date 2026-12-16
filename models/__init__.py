@@ -1,0 +1,1 @@
+"""Trained credit model inference."""
