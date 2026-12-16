@@ -1,0 +1,212 @@
+{
+  "title": "Grouped SHAP and permutation audit",
+  "status": "exploratory research; not a causal or lending decision tool",
+  "method": {
+    "explanation": "Exact grouped Shapley values on probabilities using a 64-row training reference sample.",
+    "importance": "Grouped feature permutation; seven seeded permutations per group on a held-out sample.",
+    "sample": "All available held-out rows up to 3,000 per task; rows are not included in this summary."
+  },
+  "models": {
+    "score": {
+      "holdout_sample_rows": 1875,
+      "groups": [
+        "Current category",
+        "Recent history",
+        "Payment record",
+        "Card utilisation",
+        "Debt and instalments",
+        "Credit experience"
+      ],
+      "variants": {
+        "original": {
+          "sample_log_loss": 0.43154398,
+          "permutation_loss_increase_by_group": {
+            "Current category": 1.30622401,
+            "Recent history": 0.17368426,
+            "Payment record": 0.00090554,
+            "Card utilisation": -0.00137236,
+            "Debt and instalments": 0.00445776,
+            "Credit experience": 0.00325829
+          },
+          "most_influential_group": "Current category",
+          "max_shapley_additivity_residual": 1e-15
+        },
+        "candidate": {
+          "sample_log_loss": 0.44926277,
+          "permutation_loss_increase_by_group": {
+            "Current category": 1.30199986,
+            "Recent history": 0.13431549,
+            "Payment record": 0.0010692,
+            "Card utilisation": -0.00041453,
+            "Debt and instalments": 0.00466343,
+            "Credit experience": 0.00528226
+          },
+          "most_influential_group": "Current category",
+          "max_shapley_additivity_residual": 7e-16
+        }
+      }
+    },
+    "core": {
+      "holdout_sample_rows": 3000,
+      "groups": [
+        "Loan amounts and ratios",
+        "Employment duration",
+        "Contract type"
+      ],
+      "variants": {
+        "original": {
+          "sample_log_loss": 0.26865835,
+          "permutation_loss_increase_by_group": {
+            "Loan amounts and ratios": 0.01998905,
+            "Employment duration": 0.00399487,
+            "Contract type": 0.00259412
+          },
+          "most_influential_group": "Loan amounts and ratios",
+          "max_shapley_additivity_residual": 1e-15
+        },
+        "candidate": {
+          "sample_log_loss": 0.26615765,
+          "permutation_loss_increase_by_group": {
+            "Loan amounts and ratios": 0.02342804,
+            "Employment duration": 0.00555414,
+            "Contract type": 0.00230095
+          },
+          "most_influential_group": "Loan amounts and ratios",
+          "max_shapley_additivity_residual": 1.3e-15
+        }
+      }
+    },
+    "expanded": {
+      "holdout_sample_rows": 3000,
+      "groups": [
+        "Loan amounts and ratios",
+        "Employment duration",
+        "Contract type",
+        "Bureau enquiries"
+      ],
+      "variants": {
+        "original": {
+          "sample_log_loss": 0.26736316,
+          "permutation_loss_increase_by_group": {
+            "Loan amounts and ratios": 0.02088484,
+            "Employment duration": 0.00373244,
+            "Contract type": 0.00300067,
+            "Bureau enquiries": 0.00056081
+          },
+          "most_influential_group": "Loan amounts and ratios",
+          "max_shapley_additivity_residual": 1.3e-15
+        },
+        "candidate": {
+          "sample_log_loss": 0.26470393,
+          "permutation_loss_increase_by_group": {
+            "Loan amounts and ratios": 0.0237539,
+            "Employment duration": 0.00578534,
+            "Contract type": 0.00333077,
+            "Bureau enquiries": 0.00086897
+          },
+          "most_influential_group": "Loan amounts and ratios",
+          "max_shapley_additivity_residual": 1.3e-15
+        }
+      }
+    },
+    "external": {
+      "holdout_sample_rows": 3000,
+      "groups": [
+        "Loan amounts and ratios",
+        "Employment duration",
+        "Contract type",
+        "Bureau enquiries",
+        "External scores"
+      ],
+      "variants": {
+        "original": {
+          "sample_log_loss": 0.25157657,
+          "permutation_loss_increase_by_group": {
+            "Loan amounts and ratios": 0.01025593,
+            "Employment duration": 0.00129195,
+            "Contract type": 0.00208955,
+            "Bureau enquiries": 0.00065861,
+            "External scores": 0.03544426
+          },
+          "most_influential_group": "External scores",
+          "max_shapley_additivity_residual": 9e-16
+        },
+        "candidate": {
+          "sample_log_loss": 0.24827156,
+          "permutation_loss_increase_by_group": {
+            "Loan amounts and ratios": 0.01269945,
+            "Employment duration": 0.00283916,
+            "Contract type": 0.00235611,
+            "Bureau enquiries": 0.00061717,
+            "External scores": 0.03660742
+          },
+          "most_influential_group": "External scores",
+          "max_shapley_additivity_residual": 1e-15
+        }
+      }
+    },
+    "card": {
+      "holdout_sample_rows": 3000,
+      "groups": [
+        "Repayment status",
+        "Statement balances",
+        "Payment amounts",
+        "Credit limit"
+      ],
+      "variants": {
+        "original": {
+          "sample_log_loss": 0.41377531,
+          "permutation_loss_increase_by_group": {
+            "Repayment status": 0.16714075,
+            "Statement balances": 0.01310507,
+            "Payment amounts": 0.00726978,
+            "Credit limit": 0.01117528
+          },
+          "most_influential_group": "Repayment status",
+          "max_shapley_additivity_residual": 1.1e-15
+        },
+        "candidate": {
+          "sample_log_loss": 0.4142722,
+          "permutation_loss_increase_by_group": {
+            "Repayment status": 0.1656983,
+            "Statement balances": 0.0092591,
+            "Payment amounts": 0.00500969,
+            "Credit limit": 0.00927541
+          },
+          "most_influential_group": "Repayment status",
+          "max_shapley_additivity_residual": 1.1e-15
+        }
+      }
+    },
+    "card_ratio": {
+      "holdout_sample_rows": 3000,
+      "groups": [
+        "Repayment status",
+        "Statement balances",
+        "Payment amounts"
+      ],
+      "variants": {
+        "original": {
+          "sample_log_loss": 0.4183396,
+          "permutation_loss_increase_by_group": {
+            "Repayment status": 0.17028953,
+            "Statement balances": 0.01436223,
+            "Payment amounts": 0.00515367
+          },
+          "most_influential_group": "Repayment status",
+          "max_shapley_additivity_residual": 1e-15
+        },
+        "candidate": {
+          "sample_log_loss": 0.41757098,
+          "permutation_loss_increase_by_group": {
+            "Repayment status": 0.17284134,
+            "Statement balances": 0.01143271,
+            "Payment amounts": 0.0046023
+          },
+          "most_influential_group": "Repayment status",
+          "max_shapley_additivity_residual": 1.3e-15
+        }
+      }
+    }
+  }
+}
