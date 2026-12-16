@@ -5,6 +5,8 @@ The root Dockerfile builds the signed-in React workspace, Node authentication ga
 
 Run `npm ci`, `npm run typecheck` and `npm run build` to build the web assets. Generated bundles and standalone HTML are created locally. Research reports are retained as documentation used by the app.
 
+**Trained model file:** [`lib/assets/models.json`](lib/assets/models.json) contains the fitted trees for the six model variants, each with an original and a tuned version. [FastAPI](studio/api.py) loads this JSON for predictions. To regenerate it and the local `.joblib` training checkpoints, follow the [reproduction guide](research/README.md).
+
 ## Model studio and Python research pipeline
 
 This branch adds a local React and TypeScript research interface backed by FastAPI. The original Node and Firebase application below remains available. The studio consumes the same exported trees. Use fictional examples only. It operates separately from user accounts and does not access Firestore.
