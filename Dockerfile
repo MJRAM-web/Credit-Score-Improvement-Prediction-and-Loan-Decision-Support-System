@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --include=dev --ignore-scripts --no-audit
 COPY tsconfig.json styles.d.ts *.js *.jsx *.tsx *.html *.css openapi.json ./
 COPY lib lib
+COPY models/models.json models/models.json
 COPY reports reports
 COPY studio/web/main.tsx studio/web/style.css studio/web/
 COPY tests/calculations.js tests/pdf.js tests/
@@ -17,6 +18,7 @@ RUN pip install --no-cache-dir -r studio/requirements.txt && node --version
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/index.html /app/client.js /app/server.js ./
 COPY lib lib
+COPY models/models.json models/models.json
 COPY reports reports
 COPY studio/api.py studio/examples.json studio/
 COPY research/M05/results/validation_best.csv research/M05/results/

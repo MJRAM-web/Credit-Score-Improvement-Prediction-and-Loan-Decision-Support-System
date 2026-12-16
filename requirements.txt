@@ -1,0 +1,2 @@
+-r research/requirements.txt
+-r studio/requirements.txt

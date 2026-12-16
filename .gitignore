@@ -40,3 +40,8 @@ client.js
 index.html
 Module_18.html
 *.log
+
+# Local dataset inputs and notebook output
+/data/raw/*
+!/data/raw/README.md
+.ipynb_checkpoints/

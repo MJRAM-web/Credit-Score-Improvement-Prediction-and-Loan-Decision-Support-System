@@ -25,7 +25,7 @@ run('M07/evaluate.py', tables)
 run('M12/tools/export.py')
 exported=(root/'M12/lib/assets/models.json').read_bytes()
 print('Export SHA256',hashlib.sha256(exported).hexdigest())
-if exported != (root.parent/'lib/assets/models.json').read_bytes():
+if exported != (root.parent/'models/models.json').read_bytes():
     raise RuntimeError('Export differs from deployed models. Review before promotion.')
 print('Exact match for the six deployed model pairs.')
 run('summary.py')

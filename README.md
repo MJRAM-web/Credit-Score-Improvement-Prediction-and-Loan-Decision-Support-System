@@ -5,7 +5,21 @@ The root Dockerfile builds the signed-in React workspace, Node authentication ga
 
 Run `npm ci`, `npm run typecheck` and `npm run build` to build the web assets. Generated bundles and standalone HTML are created locally. Research reports are retained as documentation used by the app.
 
-**Trained model file:** [`lib/assets/models.json`](lib/assets/models.json) contains the fitted trees for the six model variants, each with an original and a tuned version. [FastAPI](studio/api.py) loads this JSON for predictions. To regenerate it and the local `.joblib` training checkpoints, follow the [reproduction guide](research/README.md).
+**Trained model file:** [`models/models.json`](models/models.json) contains the fitted trees for the six model variants, each with an original and a tuned version. [FastAPI](studio/api.py) loads this JSON for predictions. To regenerate it and the local `.joblib` training checkpoints, follow the [reproduction guide](research/README.md).
+
+## Project structure
+
+| Folder | Contents |
+|---|---|
+| [`data/raw/`](data/raw/) | Instructions for acquiring the three source datasets |
+| [`notebooks/`](notebooks/) | Exploratory analysis of prepared datasets |
+| [`models/`](models/) | Trained model file used for predictions |
+| [`src/`](src/) | Commands for training and local inference |
+| [`research/`](research/) | Python data preparation, feature engineering, training, evaluation and explanation modules |
+| [`studio/`](studio/) | FastAPI inference service and model studio |
+| [`tests/`](tests/) | Application and browser checks |
+
+The React workspace starts from `shell.tsx`. Python dependencies for the research pipeline and API are listed in [`requirements.txt`](requirements.txt).
 
 ## Model studio and Python research pipeline
 

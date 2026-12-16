@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
 here = Path(__file__).resolve().parent
-blob = (here.parent/'lib/assets/models.json').read_bytes()
+blob = (here.parent/'models/models.json').read_bytes()
 version = hashlib.sha256(blob).hexdigest()[:12]
 models = json.loads(blob)
 examples = json.loads((here/'examples.json').read_text())
