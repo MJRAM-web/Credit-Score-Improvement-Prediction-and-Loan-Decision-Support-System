@@ -2,7 +2,7 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev --ignore-scripts --no-audit
-COPY tsconfig.json styles.d.ts *.js *.tsx *.html *.css openapi.json ./
+COPY tsconfig.json styles.d.ts *.js *.jsx *.tsx *.html *.css openapi.json ./
 COPY lib lib
 COPY reports reports
 COPY studio/web/main.tsx studio/web/style.css studio/web/

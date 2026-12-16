@@ -13,3 +13,6 @@ research/M04/tables
 *.png
 tests/*.png
 studio/web/dist
+client.js
+index.html
+Module_18.html

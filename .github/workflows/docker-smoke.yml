@@ -1,0 +1,45 @@
+name: Docker smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '**.js'
+      - '**.jsx'
+      - '**.tsx'
+      - '**.py'
+      - '**.json'
+      - '**.html'
+      - '**.css'
+      - 'studio/requirements.txt'
+      - 'start.sh'
+      - '.github/workflows/docker-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the application image
+        run: docker build --tag credit-lab-integrated .
+      - name: Start the gateway and FastAPI
+        env:
+          FIREBASE_WEB_CONFIG: '{"projectId":"credit-score-decision-support","authDomain":"example.invalid","apiKey":"demo-key","appId":"demo-app"}'
+        run: |
+          docker run -d --name credit-lab -p 127.0.0.1:10000:10000 \
+            -e FIREBASE_WEB_CONFIG -e RENDER_EXTERNAL_HOSTNAME=credit-lab-smoke.onrender.com \
+            credit-lab-integrated
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 \
+            http://127.0.0.1:10000/healthz | jq -e '.ok == true and (.model | test("^[a-f0-9]{12}$"))'
+          curl --fail --silent --show-error -H 'Host: credit-lab-smoke.onrender.com' \
+            http://127.0.0.1:10000/config | jq -e '.integrated == true and .local == false'
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs credit-lab

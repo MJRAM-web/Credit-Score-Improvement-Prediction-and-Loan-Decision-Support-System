@@ -6,7 +6,7 @@ The release branch uses the root Dockerfile. The separate studio Dockerfile is f
 
 ## Request flow
 
-The signed-in application mounts a React workspace with React navigation, account history, model studio and rendered panels. The analysis and dashboard controllers still generate markup for React through html-react-parser and attach event listeners to mounted controls. Firebase Authentication handles email verification. Firestore uses client access subject to the deployed owner and schema rules.
+React renders the application screens, including the dashboard, analysis forms and results, charts, navigation, account history and model studio. Existing controllers handle navigation, calculations and Firebase operations. The research library embeds the original study reports in sandboxed frames. Firebase Authentication handles email verification. Firestore uses client access subject to the deployed owner and schema rules.
 
 The Node gateway validates the Firebase token, verified email and application schema. All six authenticated prediction routes in the integrated image call the loopback FastAPI service. Node maps class probabilities to the study labels and thresholds. The other calculator and explanation routes retain their JavaScript implementations. Model studio uses the verified gateway for Python predictions and grouped SHAP. Its counters cover studio requests within one process only.
 
@@ -15,6 +15,8 @@ The Node gateway validates the Firebase token, verified email and application sc
 From the repository root with Docker installed run
 
     docker build -t credit-lab-integrated .
+
+The Docker smoke workflow builds the root image and starts the gateway and FastAPI with a fictional Firebase configuration. It verifies the gateway health response and integrated configuration without signing into Firebase.
 
 On Render use the Docker runtime, the repository root, health check /healthz and FIREBASE_WEB_CONFIG containing the four public Firebase web app fields in web-config.example.json. Render supplies RENDER_EXTERNAL_HOSTNAME and PORT. Never provide a service account key to the web client. The health check reads the model identifier from the internal Python service.
 

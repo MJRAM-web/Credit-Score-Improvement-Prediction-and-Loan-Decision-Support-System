@@ -1,5 +1,3 @@
-const paint=(...args)=>require('./views').paint(...args);
-'use strict';
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(max-width:880px)');
 function drawer(open,restore=true){
@@ -30,10 +28,7 @@ function inspect(svg,items,describe,key){
  if(!svg||!items.length)return;
  const points=[...svg.querySelectorAll('circle')],n=items.length;
  let at=n-1;
- const bar=document.createElement('div');
- bar.className='reader';bar.id=key+'Reader';
- paint(bar,'<button type="button" aria-label="Previous '+key+'">‹</button><output aria-live="polite"></output><button type="button" aria-label="Next '+key+'">›</button>');
- svg.after(bar);
+ const bar=$(key+'Reader');
  const [prev,next]=bar.querySelectorAll('button');
  function show(i){
   at=Math.max(0,Math.min(n-1,i));
